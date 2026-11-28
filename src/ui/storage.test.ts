@@ -40,7 +40,7 @@ describe('parsePrefs', () => {
       easy: false,
       motion: 'auto',
       rate: 0.95,
-      sound: true,
+      sound: false,
     });
   });
 
