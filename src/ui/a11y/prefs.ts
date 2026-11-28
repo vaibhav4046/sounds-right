@@ -13,7 +13,7 @@ export interface Prefs {
   sound: boolean;
 }
 
-const DEFAULTS: Prefs = { size: 'm', easy: false, motion: 'auto', rate: 0.95, sound: true };
+const DEFAULTS: Prefs = { size: 'm', easy: false, motion: 'auto', rate: 0.95, sound: false };
 const KEY = 'sr:prefs';
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -29,7 +29,7 @@ export function parsePrefs(stored: unknown): Prefs {
     easy: raw.easy === true,
     motion: oneOf(raw.motion, ['auto', 'reduce', 'full'] as const, DEFAULTS.motion),
     rate,
-    sound: raw.sound !== false,
+    sound: typeof raw.sound === 'boolean' ? raw.sound : DEFAULTS.sound,
   };
 }
 
