@@ -19,6 +19,16 @@ export const OUTCOME_COPY: Record<Outcome, { title: string; body: string }> = {
   },
 };
 
+function SourceLink({ url }: { url?: string }) {
+  if (!url) return null;
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return (
+    <a className="source-link" href={url} target="_blank" rel="noopener noreferrer">
+      Check it yourself: {host} ↗
+    </a>
+  );
+}
+
 const RULES = [
   { key: 'safe', label: 'Your call matched what you found' },
   { key: 'specifics', label: 'Checked a number, name or quote first' },
@@ -36,8 +46,8 @@ interface RevealScreenProps {
 export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScreenProps) {
   const article = articleFromPicks(round, picks);
   const copy = OUTCOME_COPY[result.outcome];
-  const explainFor = (slotId: string, optionId: string) =>
-    round.slots.find((s) => s.id === slotId)?.options.find((o) => o.id === optionId)?.explain ?? '';
+  const optionFor = (slotId: string, optionId: string) =>
+    round.slots.find((s) => s.id === slotId)?.options.find((o) => o.id === optionId);
 
   return (
     <div className="screen screen--reveal">
@@ -61,7 +71,10 @@ export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScr
               <span className="stamp pixel" style={{ animationDelay: `${300 + i * 220}ms` }}>
                 {stamp.icon} {stamp.word}
               </span>
-              <p className="stamped__why">{explainFor(fragment.slotId, fragment.optionId)}</p>
+              <p className="stamped__why">
+                {optionFor(fragment.slotId, fragment.optionId)?.explain}
+              </p>
+              <SourceLink url={optionFor(fragment.slotId, fragment.optionId)?.source} />
             </li>
           );
         })}

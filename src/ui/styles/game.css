@@ -1042,3 +1042,10 @@
   color: var(--madeup);
   font-weight: 700;
 }
+
+.source-link {
+  justify-self: start;
+  color: #2c4fb5;
+  font-weight: 700;
+  font-size: 0.9em;
+}
