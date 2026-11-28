@@ -1,0 +1,72 @@
+import { useEffect } from 'react';
+import { POINTS, standings, type RoyaleState } from '../../../core/royale';
+import { playSfx } from '../../a11y/sound';
+import { Pip } from '../../pixel/Pip';
+import type { Move } from '../client';
+import { lookOf, OUTCOME_LINE } from '../helpers';
+
+export function Results({
+  room,
+  me,
+  send,
+}: {
+  room: RoyaleState;
+  me: string;
+  send: (move: Move) => void;
+}) {
+  const ranking = standings(room);
+  const mine = room.verdicts[me];
+  const fooled = Object.entries(room.verdicts).filter(
+    ([human, v]) => room.assignments[human] === me && v.outcome === 'spread',
+  ).length;
+  const role = room.roles[me];
+  const isLast = room.round + 1 >= room.roundCount;
+  useEffect(() => {
+    if ((room.roundPoints[me] ?? 0) > 0) playSfx('star');
+  }, [room.round, room.roundPoints, me]);
+
+  return (
+    <div className="screen results">
+      <h1 className="screen__title">Round {room.round + 1} results</h1>
+      <div className="results__me panel">
+        <p className="pixel results__points">+{room.roundPoints[me] ?? 0}</p>
+        {role === 'human' && mine && (
+          <p>
+            You {OUTCOME_LINE[mine.outcome]} and earned {mine.stars} star
+            {mine.stars === 1 ? '' : 's'} ({mine.stars} × {POINTS.star}).
+          </p>
+        )}
+        {role === 'ai' && (
+          <p>
+            As an AI you fooled {fooled} Human{fooled === 1 ? '' : 's'}.{' '}
+            {fooled > 0
+              ? 'Convincing words spread fast.'
+              : 'They checked first. Nice work, Humans.'}
+          </p>
+        )}
+      </div>
+      <ol className="leaderboard">
+        {ranking.slice(0, 12).map((player, i) => (
+          <li
+            key={player.id}
+            className={player.id === me ? 'is-me' : ''}
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <span className="pixel">{i + 1}</span>
+            <Pip scale={2} tracking={false} look={lookOf(player)} label="" />
+            <span className="leaderboard__name">{player.name}</span>
+            <span className="leaderboard__delta">+{room.roundPoints[player.id] ?? 0}</span>
+            <span className="pixel">{player.points}</span>
+          </li>
+        ))}
+      </ol>
+      {room.hostId === me ? (
+        <button className="btn btn--big" type="button" onClick={() => send({ type: 'next' })}>
+          {isLast ? 'Show the podium' : 'Next round (roles swap)'}
+        </button>
+      ) : (
+        <p className="lobby__wait">Waiting for the host…</p>
+      )}
+    </div>
+  );
+}
