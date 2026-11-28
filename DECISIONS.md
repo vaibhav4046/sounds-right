@@ -19,3 +19,11 @@ Short notes on the choices that shaped the game.
 **D8. Rewards that point back to the skill.** Badges and Pip's locker unlocks come from stars, streaks and badges like "Specifics first" and "Good catch", so the rewards celebrate checking, not speed.
 
 **D9. Only preferences and progress are stored.** Saved data is validated field by field on load, so a corrupted save can never break the game.
+
+**D10. Online rooms are consistent by design.** Each move runs in a transaction that locks the room row, applies the same kind of pure reducer as solo play, and saves the result. Moves from many phones are applied one at a time, so there are no merge conflicts and no lost moves. We chose polling over WebSockets because it works through school Wi-Fi and Vercel's serverless functions.
+
+**D11. AI vs Humans swaps roles every round, with no knockouts.** Playing both sides is the point: you feel how easy it is to write something convincing, then practise catching it. Nobody is eliminated, which keeps to the brief's no-shaming rule.
+
+**D12. Pupils' rounds are shared by code, never listed publicly.** Child-made content passes the schema, kind-words and personal-information checks, but a public feed would still need moderation, so it is out of scope for today.
+
+**D13. Voices are pre-generated.** ElevenLabs is called once by a script, and the game ships MP3 files. No API key is ever in the browser, and the game still works offline.

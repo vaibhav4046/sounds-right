@@ -12,6 +12,9 @@
 | Playwright | Browser tests, demo recording | Apache-2.0 |
 | @axe-core/playwright | Accessibility scan in tests | MPL-2.0 |
 | ESLint, typescript-eslint, Prettier | Code quality | MIT |
+| @neondatabase/serverless | Database driver for online rooms and shared rounds | MIT |
+| qrcode-generator | QR codes for joining rooms and sharing rounds | MIT |
+| esbuild | Bundles the server functions | MIT |
 
 ## Fonts (self-hosted through Fontsource)
 
@@ -24,7 +27,9 @@
 
 - Pip, the town, Leo and every sprite are original, drawn as code in `src/ui/pixel` and `src/ui/scene` for this project.
 - The gameplay video and screenshots were recorded from the game with `scripts/record-demo.mjs`.
-- No third-party images, sounds or music are used.
+- Character voices for Pip (voice "Laura"), Leo ("Will") and the guide ("Alice") were generated with ElevenLabs text to speech from lines we wrote (`src/ui/voice/lines.ts`).
+- Sound effects are synthesised in code with the Web Audio API.
+- No third-party images or music are used.
 
 ## Facts in the rounds
 
