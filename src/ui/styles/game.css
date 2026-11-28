@@ -151,7 +151,7 @@
   border: 3px solid #000;
   color: var(--gold);
   font-size: 0.95rem;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .btn--big {
@@ -436,7 +436,7 @@
   border-bottom: var(--px) double var(--ink);
   font-size: 1.1rem;
   letter-spacing: 0.25em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   text-align: center;
 }
 
@@ -1024,7 +1024,7 @@
 .draft__label {
   color: #6b5f8f;
   font-size: 0.8rem;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .prompt .blank {
