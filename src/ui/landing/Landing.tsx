@@ -1,0 +1,217 @@
+import type { Mode } from '../../core/types';
+import { rankFor, type Progress } from '../../core/rewards';
+import { Pip } from '../pixel/Pip';
+import { PixelSprite } from '../pixel/PixelSprite';
+import { BATTERY_EMPTY, BATTERY_FULL, FLAME, MAGNIFIER, PIP_BODY, STAR } from '../pixel/sprites';
+import { TownScene } from '../scene/TownScene';
+
+interface LandingProps {
+  progress: Progress;
+  onPlay: (mode?: Mode) => void;
+}
+
+const CHAPTERS = [
+  {
+    number: 1,
+    title: 'Every fake starts with a guess',
+    body: 'You are Pip, the AI. Pick the words that sound most likely. Watch what happens to the truth.',
+    art: 'guess',
+  },
+  {
+    number: 2,
+    title: 'Every share is a choice',
+    body: 'Your article lands in Leo’s group chat. Three checks. Share, hold or ask.',
+    art: 'chat',
+  },
+  {
+    number: 3,
+    title: 'Every check counts',
+    body: 'Stamps show what was real. Learn the 10-second check you can use anywhere.',
+    art: 'check',
+  },
+] as const;
+
+function ChapterArt({ kind }: { kind: (typeof CHAPTERS)[number]['art'] }) {
+  if (kind === 'guess') {
+    return (
+      <div className="chapter-art chapter-art--guess">
+        <Pip mood="smug" scale={4} tracking={false} label="Pip looking pleased" />
+        <div className="mini-bars" aria-hidden="true">
+          <span style={{ width: '86%' }} />
+          <span style={{ width: '44%' }} />
+          <span style={{ width: '12%' }} />
+        </div>
+      </div>
+    );
+  }
+  if (kind === 'chat') {
+    return (
+      <div className="chapter-art chapter-art--chat" aria-hidden="true">
+        <span className="mini-bubble">you NEED to read this</span>
+        <span className="mini-bubble mini-bubble--me">is it real tho?</span>
+        <div className="mini-batteries">
+          <PixelSprite art={BATTERY_FULL} scale={3} />
+          <PixelSprite art={BATTERY_FULL} scale={3} />
+          <PixelSprite art={BATTERY_EMPTY} scale={3} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="chapter-art chapter-art--check" aria-hidden="true">
+      <PixelSprite art={MAGNIFIER} scale={6} />
+      <span className="mini-stamp mini-stamp--made">MADE UP</span>
+      <span className="mini-stamp mini-stamp--true">TRUE</span>
+    </div>
+  );
+}
+
+export function Landing({ progress, onPlay }: LandingProps) {
+  const rank = rankFor(progress.totalStars).current.title;
+
+  return (
+    <div className="landing">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="Sounds Right? home">
+          <PixelSprite art={PIP_BODY} scale={2} />
+          <span className="pixel">Sounds Right?</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#chapters">How it works</a>
+          <a href="#teachers">For teachers</a>
+          <button className="btn btn--mint" type="button" onClick={() => onPlay()}>
+            Play
+          </button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section className="hero" id="top" aria-labelledby="hero-title">
+          <TownScene className="hero__scene" />
+          <div className="hero__shade" aria-hidden="true" />
+          <div className="hero__copy">
+            <p className="hero__kicker pixel">An AI literacy game · ages 11 to 16</p>
+            <h1 id="hero-title" className="hero__title">
+              <span>Sounds</span>
+              <span>Right?</span>
+            </h1>
+            <p className="hero__lede">Be the AI for six minutes. Then catch it.</p>
+            <div className="hero__actions">
+              <button className="btn hero__play" type="button" onClick={() => onPlay()}>
+                Play the game
+              </button>
+              <button className="btn btn--ghost" type="button" onClick={() => onPlay('daily')}>
+                <PixelSprite art={FLAME} scale={2} />
+                Today’s round
+              </button>
+            </div>
+          </div>
+          <div className="hero__pip">
+            <p className="speech pixel">Psst. I make things up.</p>
+            <Pip mood="smug" scale={7} label="Pip, the AI, floating and watching your pointer" />
+          </div>
+        </section>
+
+        <section className="watch" aria-labelledby="watch-title">
+          <div className="section-head">
+            <p className="kicker pixel">Watch a round</p>
+            <h2 id="watch-title">Six minutes. One habit for life.</h2>
+          </div>
+          <div className="monitor">
+            <video
+              className="monitor__screen"
+              src="/media/gameplay.mp4"
+              poster="/media/poster.png"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Gameplay recording of one full round"
+            />
+            <div className="monitor__base" aria-hidden="true" />
+          </div>
+        </section>
+
+        <section className="chapters" id="chapters" aria-labelledby="chapters-title">
+          <div className="section-head">
+            <p className="kicker pixel">How it works</p>
+            <h2 id="chapters-title">Make the fake. Then catch it.</h2>
+          </div>
+          <ol className="chapter-list">
+            {CHAPTERS.map((chapter) => (
+              <li key={chapter.number} className={`chapter chapter--${chapter.art}`}>
+                <ChapterArt kind={chapter.art} />
+                <p className="chapter__number pixel">Chapter {chapter.number}</p>
+                <h3>{chapter.title}</h3>
+                <p>{chapter.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="daily-strip" aria-labelledby="daily-title">
+          <PixelSprite art={FLAME} scale={6} />
+          <div>
+            <h2 id="daily-title">A new round every day</h2>
+            <p>
+              The whole class gets the same round. Keep your streak going.{' '}
+              {progress.streak > 0 && (
+                <strong>
+                  Your streak: {progress.streak} day{progress.streak === 1 ? '' : 's'}.
+                </strong>
+              )}
+            </p>
+          </div>
+          <div className="daily-strip__stats" aria-label="Your progress">
+            <span>
+              <PixelSprite art={STAR} scale={2} /> {progress.totalStars}
+            </span>
+            <span className="pixel">{rank}</span>
+          </div>
+          <button className="btn btn--coral" type="button" onClick={() => onPlay('daily')}>
+            Play today’s round
+          </button>
+        </section>
+
+        <section className="teachers" id="teachers" aria-labelledby="teachers-title">
+          <div className="section-head">
+            <p className="kicker pixel">For teachers</p>
+            <h2 id="teachers-title">Built for a 30 to 60 minute lesson</h2>
+          </div>
+          <ul className="facts">
+            <li>
+              <strong className="pixel">6 min</strong>
+              <span>No login, no timers, no fail screen. Tap or keyboard only.</span>
+            </li>
+            <li>
+              <strong className="pixel">0 data</strong>
+              <span>Nothing leaves the device. No accounts, cookies or tracking.</span>
+            </li>
+            <li>
+              <strong className="pixel">1 tap</strong>
+              <span>Copy a class summary: what pupils checked and what they decided.</span>
+            </li>
+            <li>
+              <strong className="pixel">Read aloud</strong>
+              <span>Every screen can be read out. Easy-read mode and bigger text built in.</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <p>
+          Made at the Beat Modules × CompSoc Hackathon, 28 November 2026. Pip’s bars are a
+          simplified picture of how AI picks words.
+        </p>
+        <p>
+          <a href="https://github.com/vaibhav4046/sounds-right">Source on GitHub</a> · MIT licence
+        </p>
+      </footer>
+    </div>
+  );
+}
