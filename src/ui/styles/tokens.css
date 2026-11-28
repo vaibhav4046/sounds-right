@@ -1,0 +1,69 @@
+:root {
+  --night-0: #120c26;
+  --night-1: #1d1340;
+  --night-2: #2c1d5c;
+  --night-3: #40297a;
+  --dusk: #ff7a59;
+  --gold: #ffcf4a;
+  --gold-deep: #e8a317;
+  --coral: #ff6b7a;
+  --mint: #5edb8b;
+  --teal: #38d6c2;
+  --sky: #6ec6ff;
+  --violet: #9b7bff;
+  --paper: #fff4dc;
+  --paper-2: #f3e3bf;
+  --ink: #120c26;
+
+  --bg: var(--night-1);
+  --surface: var(--night-2);
+  --surface-2: var(--night-3);
+  --text: #f7f2ff;
+  --muted: #c3b8e8;
+  --accent: var(--gold);
+  --accent-ink: var(--ink);
+  --bar: var(--violet);
+
+  --found: var(--mint);
+  --madeup: #ffae42;
+  --unsure: #9db0ff;
+
+  --focus: #ffe066;
+  --px: 4px;
+  --tap-min: 52px;
+  --radius: 0;
+
+  --font-pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-base: 1.125rem;
+  --line: 1.55;
+  --letter: 0.01em;
+
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-easy='true'] {
+  --bg: #fff8e7;
+  --surface: #ffffff;
+  --surface-2: #f3ead2;
+  --text: #1b1b2f;
+  --muted: #4a4a6a;
+  --accent: #14683a;
+  --accent-ink: #ffffff;
+  --bar: #3a4fb5;
+  --found: #14683a;
+  --madeup: #8a4b00;
+  --unsure: #3a4fb5;
+  --focus: #1b1b2f;
+  --line: 1.85;
+  --letter: 0.05em;
+}
+
+:root[data-size='l'] {
+  --text-base: 1.3rem;
+}
+
+:root[data-size='xl'] {
+  --text-base: 1.5rem;
+}
