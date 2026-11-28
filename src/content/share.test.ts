@@ -47,6 +47,28 @@ describe('checkSharedRound', () => {
     expect(checkSharedRound(round)).toHaveProperty('error');
   });
 
+  it.each([
+    ['a blank topic', (r: Draft) => (r.topic = ''), 'Fill in the topic.'],
+    [
+      'a blank clue',
+      (r: Draft) => (r.slots[1]!.options[0]!.clue = ' '),
+      'Part 2, option 1: fill in "What a search would show".',
+    ],
+    [
+      'a long option',
+      (r: Draft) => (r.slots[0]!.options[1]!.text = 'one two three four five six seven eight nine'),
+      'Part 1, option 2: keep the option to 8 words or fewer.',
+    ],
+  ])('explains %s in plain words', (_, mutate, message) => {
+    const round = clone();
+    mutate(round);
+    expect(checkSharedRound(round)).toEqual({ error: message });
+  });
+
+  it('never shows schema jargon for a missing round', () => {
+    expect(checkSharedRound(undefined)).toEqual({ error: 'That round could not be read.' });
+  });
+
   it('rejects junk', () => {
     expect(checkSharedRound(null)).toHaveProperty('error');
   });
