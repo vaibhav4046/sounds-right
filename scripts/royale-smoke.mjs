@@ -44,5 +44,4 @@ room = (await get(code)).room;
 assert(room.phase === 'podium', 'the game ended on the podium');
 const totals = Object.values(room.players).map((p) => p.points);
 assert(totals.some((t) => t > 0), `points awarded (top ${Math.max(...totals)})`);
-const aiTurns = new Map();
 console.log(`done in ${Date.now() - started} ms for ${players} players, room ${code}`);
