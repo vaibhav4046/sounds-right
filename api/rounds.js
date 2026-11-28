@@ -103,6 +103,14 @@ ${details.join("\n")}`);
 };
 
 // src/content/share.ts
+var MAX_FIELD_CHARS = 200;
+var MAX_ROUND_CHARS = 16e3;
+function stringsIn(value) {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsIn);
+  if (value && typeof value === "object") return Object.values(value).flatMap(stringsIn);
+  return [];
+}
 var PERSONAL_INFO = [
   {
     pattern: /https?:\/\/|www\.|\.(com|net|org|co\.uk)\b/i,
@@ -120,7 +128,11 @@ var PERSONAL_INFO = [
 ];
 function checkSharedRound(raw) {
   try {
+    if ((JSON.stringify(raw)?.length ?? 0) > MAX_ROUND_CHARS)
+      return { error: "That round is too long to share. Keep each box short." };
     const round = parseRound(raw, "Your round");
+    if (stringsIn(round).some((text3) => text3.length > MAX_FIELD_CHARS))
+      return { error: `Keep each box under ${MAX_FIELD_CHARS} characters.` };
     const banned = bannedWordsIn(round);
     if (banned.length > 0) return { error: `Please use kinder words than: ${banned.join(", ")}.` };
     const strings = round.slots.flatMap((s) => [
