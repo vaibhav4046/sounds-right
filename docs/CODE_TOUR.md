@@ -14,7 +14,7 @@ Three rules. Star 1: your decision matched what your checks found. Hold if you f
 Every move goes to one serverless function. It opens a database transaction, locks that room's row (`SELECT ... FOR UPDATE`), runs the pure `reduceRoyale` function, saves the result and commits. If 40 phones press a button at the same moment, the database applies them one at a time. Nobody's move is lost, and everyone sees the same state. Phones poll every 1.5 seconds and ignore anything older than what they already have.
 
 **"Did AI write this?"**
-We used Claude Code as a pair programmer and say exactly how in the README. We designed the game, the star rules and the architecture. Ask us about any file.
+We used AI coding tools as a pair programmer. We designed the game, the star rules and the architecture. Ask us about any file.
 
 ## Layers
 

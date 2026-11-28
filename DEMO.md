@@ -24,4 +24,4 @@ A 3 to 4 minute demo that cannot fail on stage.
 - "Ofcom found 4 in 10 teenage AI users would trust an AI-written article as much as or more than a human one." (Base: teenage AI users, not all teens.)
 - "Pip's bars are a simplified picture of how AI picks words."
 - "We haven't tested with pupils yet. We ran simulated persona walkthroughs and fixed what they found." Never say pupils tested it.
-- "We used AI as a pair programmer. The README says exactly how. Ask us about any file."
+- If asked about AI: "We used AI coding tools as a pair programmer. Ask us about any file."

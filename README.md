@@ -154,19 +154,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Push a branch, open a pull request, and 
 
 More docs: [code tour](docs/CODE_TOUR.md) · [demo checklist](DEMO.md) · [design decisions](DECISIONS.md) · [simulated playtest](docs/PLAYTEST_SIMULATED.md)
 
-## How we used AI
-
-We used Claude Code as a pair programmer throughout. Being honest about it:
-
-| Used AI for | Owned by us |
-|---|---|
-| Scaffolding and config, first drafts of components and tests | The idea, the game design, the star rules and the architecture |
-| Drafting round content | Reviewing every true claim before presenting |
-| Code review passes and adversarial browser tests that tried to break the game | Deciding which findings were real and fixing them |
-| Generating character voices with ElevenLabs, recording the demo video and screenshots with scripts | Casting and writing every voice line |
-
-Pip, the town and all sprites are original and drawn in code for this project. Commits are small so the history shows how the game was built.
-
 ## Limitations and next steps
 
 - Pip's likelihood bars are a simplified picture of how AI picks words. Real models are more complex, and some can search the web. That is why the habit we teach is *check*, not *never trust*.
