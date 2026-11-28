@@ -1,4 +1,6 @@
+import { useState, type FormEvent } from 'react';
 import { articleFromPicks } from '../../../core/article';
+import { makeClassCode, normalizeCode } from '../../../core/classCode';
 import { rankFor, type Progress } from '../../../core/rewards';
 import type { GameState, Mode, Round } from '../../../core/types';
 import { PixelSprite } from '../../pixel/PixelSprite';
@@ -11,7 +13,51 @@ interface ModeSelectProps {
   dailyTopic: string;
   isDailyDone: boolean;
   storyLength: number;
-  onStart: (mode: Mode) => void;
+  onStart: (mode: Mode, classCode?: string) => void;
+  onLocker: () => void;
+}
+
+function ClassCard({ onJoin }: { onJoin: (code: string) => void }) {
+  const [typed, setTyped] = useState('');
+  const [made, setMade] = useState<string | null>(null);
+  const code = normalizeCode(typed);
+  const join = (event: FormEvent) => {
+    event.preventDefault();
+    if (code) onJoin(code);
+  };
+  return (
+    <form className="mode-card mode-card--class" onSubmit={join}>
+      <span className="pixel mode-card__name">Class</span>
+      <label htmlFor="class-code">Type your class code</label>
+      <span className="class-row">
+        <input
+          id="class-code"
+          className="class-input pixel"
+          value={typed}
+          maxLength={10}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="ABC12"
+          onChange={(event) => setTyped(event.target.value)}
+        />
+        <button className="btn btn--ghost" type="submit" disabled={!code}>
+          Join
+        </button>
+      </span>
+      <button
+        className="link-button"
+        type="button"
+        onClick={() => setMade(makeClassCode(Math.random))}
+      >
+        Teacher? Make a code
+      </button>
+      {made && (
+        <span className="class-made" role="status">
+          Share this code: <strong className="pixel">{made}</strong>
+        </span>
+      )}
+    </form>
+  );
 }
 
 export function ModeSelect({
@@ -20,6 +66,7 @@ export function ModeSelect({
   isDailyDone,
   storyLength,
   onStart,
+  onLocker,
 }: ModeSelectProps) {
   const { current, next } = rankFor(progress.totalStars);
   const toNext = next ? next.min - progress.totalStars : 0;
@@ -46,6 +93,11 @@ export function ModeSelect({
             <PixelSprite art={FLAME} scale={2} /> Daily
           </span>
           <span>{isDailyDone ? 'Done today. Play again?' : dailyTopic}</span>
+        </button>
+        <ClassCard onJoin={(code) => onStart('story', code)} />
+        <button className="mode-card mode-card--locker" type="button" onClick={onLocker}>
+          <span className="pixel mode-card__name">Pip’s locker</span>
+          <span>Colours, eyes, crowns and more</span>
         </button>
       </div>
       <div className="rank-card panel">

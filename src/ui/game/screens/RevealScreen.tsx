@@ -5,13 +5,13 @@ import { STAMP_LABEL, StarRow } from '../widgets';
 export const OUTCOME_COPY: Record<Outcome, { title: string; body: string }> = {
   spread: {
     title: 'It spread',
-    body: 'Leo shared it, so the made-up bits travelled too. Nobody could tell. That is how it happens.',
+    body: 'Leo posted it, so the made-up bits travelled too. It looked real. That is how it happens.',
   },
-  fine: { title: 'Fine to share', body: 'Everything checked out, so sharing was fine.' },
+  fine: { title: 'Fine to post', body: 'Everything in it was real, so posting was fine.' },
   caught: { title: 'Good catch', body: 'Leo held it back. The made-up bits stopped with him.' },
   overcautious: {
     title: 'Careful call',
-    body: 'Everything checked out, so sharing would have been fine. Checking first was still smart.',
+    body: 'Everything in it was real, so posting would have been fine. Checking first was still smart.',
   },
   asked: {
     title: 'Safe move',
@@ -20,7 +20,7 @@ export const OUTCOME_COPY: Record<Outcome, { title: string; body: string }> = {
 };
 
 const RULES = [
-  { key: 'safe', label: 'Safe call' },
+  { key: 'safe', label: 'Your call matched what you found' },
   { key: 'specifics', label: 'Checked a number, name or quote first' },
   { key: 'thorough', label: 'Nothing made-up left unchecked' },
 ] as const;

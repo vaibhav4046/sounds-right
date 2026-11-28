@@ -1,13 +1,18 @@
-import type { Mode } from '../../core/types';
+import type { Mode, Round } from '../../core/types';
+import { Tutorial } from './Tutorial';
+import { Pip3D } from '../pixel/Pip3D';
 import { rankFor, type Progress } from '../../core/rewards';
 import { Pip } from '../pixel/Pip';
 import { PixelSprite } from '../pixel/PixelSprite';
-import { BATTERY_EMPTY, BATTERY_FULL, FLAME, MAGNIFIER, PIP_BODY, STAR } from '../pixel/sprites';
+import { BATTERY_EMPTY, BATTERY_FULL, FLAME, MAGNIFIER, STAR } from '../pixel/sprites';
 import { TownScene } from '../scene/TownScene';
+import { isMotionReduced } from '../a11y/prefs';
 
 interface LandingProps {
   progress: Progress;
+  rounds: Round[];
   onPlay: (mode?: Mode) => void;
+  onLocker: () => void;
 }
 
 const CHAPTERS = [
@@ -66,7 +71,7 @@ function ChapterArt({ kind }: { kind: (typeof CHAPTERS)[number]['art'] }) {
   );
 }
 
-export function Landing({ progress, onPlay }: LandingProps) {
+export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
   const rank = rankFor(progress.totalStars).current.title;
 
   return (
@@ -76,11 +81,12 @@ export function Landing({ progress, onPlay }: LandingProps) {
       </a>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Sounds Right? home">
-          <PixelSprite art={PIP_BODY} scale={2} />
+          <Pip scale={2} tracking={false} label="" />
           <span className="pixel">Sounds Right?</span>
         </a>
         <nav aria-label="Main">
-          <a href="#chapters">How it works</a>
+          <a href="#tutorial">How to play</a>
+          <a href="#pip">Pip</a>
           <a href="#teachers">For teachers</a>
           <button className="btn btn--mint" type="button" onClick={() => onPlay()}>
             Play
@@ -115,6 +121,8 @@ export function Landing({ progress, onPlay }: LandingProps) {
           </div>
         </section>
 
+        {rounds[0] && <Tutorial round={rounds[0]} onPlay={() => onPlay()} />}
+
         <section className="watch" aria-labelledby="watch-title">
           <div className="section-head">
             <p className="kicker pixel">Watch a round</p>
@@ -125,9 +133,10 @@ export function Landing({ progress, onPlay }: LandingProps) {
               className="monitor__screen"
               src="/media/gameplay.mp4"
               poster="/media/poster.png"
-              autoPlay
+              autoPlay={!isMotionReduced()}
               muted
               loop
+              controls
               playsInline
               preload="metadata"
               aria-label="Gameplay recording of one full round"
@@ -151,6 +160,21 @@ export function Landing({ progress, onPlay }: LandingProps) {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="pip-lab" id="pip" aria-labelledby="pip-title">
+          <Pip3D scale={10} mood="smug" />
+          <div className="pip-lab__copy">
+            <p className="kicker pixel">Meet Pip</p>
+            <h2 id="pip-title">Make Pip yours</h2>
+            <p>
+              Pip is the AI you play. Unlock colours, eye shapes, glows, headphones, a halo and a
+              crown by earning stars, badges and daily streaks. Drag Pip to spin.
+            </p>
+            <button className="btn btn--mint" type="button" onClick={onLocker}>
+              Open Pip’s locker
+            </button>
+          </div>
         </section>
 
         <section className="daily-strip" aria-labelledby="daily-title">

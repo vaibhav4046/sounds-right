@@ -3,8 +3,10 @@ import { countFabricated } from '../../core/article';
 import { dailyRoundIndex, dayKey, storyOrder } from '../../core/daily';
 import { currentRound, initialState, reduce } from '../../core/machine';
 import { recordSession, type BadgeId, type Progress } from '../../core/rewards';
+import { newlyUnlocked, type AvatarItem } from '../../core/avatar';
 import { outcomeFor, verdictForKind } from '../../core/scoring';
 import { hashString, shuffleOptions } from '../../core/shuffle';
+import { classSeed } from '../../core/classCode';
 import type { Decision, GameState, Mode, Option, Round } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
 import { canSpeak, speak, stopSpeaking } from '../a11y/speech';
@@ -28,6 +30,7 @@ interface GameProps {
   onProgress: (progress: Progress) => void;
   onPrefs: (patch: Partial<Prefs>) => void;
   onExit: () => void;
+  onLocker: () => void;
 }
 
 const DAILY_KEY = 'sr:daily';
@@ -61,6 +64,13 @@ function pipFor(
   }
 }
 
+function ignoreRepeatTaps(event: React.MouseEvent) {
+  if (event.detail > 1) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+}
+
 function Confetti() {
   return (
     <div className="confetti" aria-hidden="true">
@@ -79,6 +89,7 @@ function Confetti() {
 }
 
 export function Game({
+  onLocker,
   rounds,
   progress,
   prefs,
@@ -88,7 +99,9 @@ export function Game({
   onExit,
 }: GameProps) {
   const today = dayKey(new Date());
-  const [session, setSession] = useState({ seed: 1, plays: 0 });
+  const [session, setSession] = useState<{ seed: number; plays: number; classCode: string | null }>(
+    { seed: 1, plays: 0, classCode: null },
+  );
   const playRounds = useMemo(
     () => rounds.map((round) => shuffleOptions(round, session.seed)),
     [rounds, session.seed],
@@ -101,6 +114,7 @@ export function Game({
   const [announcement, setAnnouncement] = useState('');
   const [panel, setPanel] = useState<'settings' | 'teacher' | null>(null);
   const [newBadges, setNewBadges] = useState<BadgeId[]>([]);
+  const [unlocked, setUnlocked] = useState<AvatarItem[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
   const recordedRef = useRef(false);
   const startedRef = useRef(false);
@@ -110,17 +124,23 @@ export function Game({
   const result = state.results[state.results.length - 1];
   const pip = pipFor(state, round, hovered);
 
-  const start = (mode: Mode) => {
-    const seed = mode === 'daily' ? hashString(today) : session.plays === 0 ? 1 : Date.now() >>> 0;
-    const order =
-      mode === 'daily'
-        ? [dailyIndex]
-        : session.plays === 0
-          ? storyOrder(rounds.length)
-          : storyOrder(rounds.length, seed);
+  const sessionPlan = (mode: Mode, classCode: string | null) => {
+    if (classCode) {
+      const seed = classSeed(classCode);
+      return { seed, order: storyOrder(rounds.length, seed) };
+    }
+    if (mode === 'daily') return { seed: hashString(today), order: [dailyIndex] };
+    if (session.plays === 0) return { seed: 1, order: storyOrder(rounds.length) };
+    const seed = Date.now() >>> 0;
+    return { seed, order: storyOrder(rounds.length, seed) };
+  };
+
+  const start = (mode: Mode, classCode: string | null = null) => {
+    const { seed, order } = sessionPlan(mode, classCode);
     recordedRef.current = false;
     setNewBadges([]);
-    setSession((current) => ({ seed, plays: current.plays + 1 }));
+    setUnlocked([]);
+    setSession((current) => ({ seed, plays: current.plays + 1, classCode }));
     dispatch({ type: 'RESTART' });
     dispatch({ type: 'START', mode, order });
   };
@@ -148,6 +168,7 @@ export function Game({
     saveProgress(recorded.progress);
     onProgress(recorded.progress);
     setNewBadges(recorded.newBadges);
+    setUnlocked(newlyUnlocked(progress, recorded.progress));
   }, [state.phase, state.mode, state.results, rounds.length, progress, today, onProgress]);
 
   const check = (slotId: string) => {
@@ -188,9 +209,9 @@ export function Game({
             ? 'Sounds Right?'
             : state.mode === 'daily'
               ? 'Daily round'
-              : `Round ${state.roundIndex + 1}/${state.order.length}`}
+              : `${session.classCode ? `Class ${session.classCode} · ` : ''}Round ${state.roundIndex + 1}/${state.order.length}`}
         </span>
-        <span className="game-bar__stars" aria-label={`${starsSoFar} stars this game`}>
+        <span className="game-bar__stars" role="img" aria-label={`${starsSoFar} stars this game`}>
           <PixelSprite art={STAR} scale={2} /> {starsSoFar}
         </span>
         {canSpeak() && (
@@ -224,21 +245,27 @@ export function Game({
       </header>
 
       <div className="game-body">
-        <aside className="pip-dock" aria-live="polite">
+        <aside className="pip-dock">
           <p className="speech pixel" key={pip.line}>
             {pip.line}
           </p>
           <Pip mood={pip.mood} scale={6} />
         </aside>
 
-        <main className="stage" ref={stageRef} key={`${state.phase}-${state.roundIndex}`}>
+        <main
+          className="stage"
+          ref={stageRef}
+          onClickCapture={ignoreRepeatTaps}
+          key={`${state.phase}-${state.roundIndex}`}
+        >
           {state.phase === 'title' && (
             <ModeSelect
               progress={progress}
               storyLength={rounds.length}
               dailyTopic={rounds[dailyIndex]?.topic ?? ''}
               isDailyDone={readStore(DAILY_KEY) === today}
-              onStart={start}
+              onStart={(mode, code) => start(mode, code ?? null)}
+              onLocker={onLocker}
             />
           )}
           {state.phase === 'intro' && round && (
@@ -255,7 +282,7 @@ export function Game({
               state={state}
               onHover={setHovered}
               onSpeak={(text) => speak(text, prefs.rate)}
-              onPick={(option) => dispatch({ type: 'PICK', optionId: option.id })}
+              onPick={(option: Option) => dispatch({ type: 'PICK', optionId: option.id })}
             />
           )}
           {state.phase === 'article' && round && (
@@ -291,7 +318,9 @@ export function Game({
               results={state.results}
               progress={progress}
               newBadges={newBadges}
-              onAgain={() => start(state.mode)}
+              unlocked={unlocked}
+              onLocker={onLocker}
+              onAgain={() => start(state.mode, session.classCode)}
               onHome={exit}
               onTeacher={() => setPanel('teacher')}
             />

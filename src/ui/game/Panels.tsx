@@ -3,7 +3,7 @@ import { buildSummary, DECISION_WORDS, formatSummaryText } from '../../core/summ
 import type { Round, RoundResult } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
 
-function Dialog({
+export function Dialog({
   title,
   onClose,
   children,
@@ -15,8 +15,12 @@ function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (dialog && !dialog.open) dialog.showModal?.();
-    return () => dialog?.close?.();
+    return () => {
+      dialog?.close?.();
+      opener?.focus();
+    };
   }, []);
   return (
     <dialog ref={ref} className="dialog panel" aria-labelledby="dialog-title" onCancel={onClose}>
@@ -90,6 +94,23 @@ export function SettingsPanel({ prefs, onChange, onClose }: SettingsProps) {
   );
 }
 
+function copyWithSelection(text: string): boolean {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+  }
+}
+
 export function TeacherPanel({
   results,
   rounds,
@@ -100,13 +121,14 @@ export function TeacherPanel({
   onClose: () => void;
 }) {
   const rows = buildSummary(results, rounds);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle');
   const copy = async () => {
+    const text = formatSummaryText(rows);
     try {
-      await navigator.clipboard.writeText(formatSummaryText(rows));
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
+      setCopied('done');
     } catch {
-      setCopied(false);
+      setCopied(copyWithSelection(text) ? 'done' : 'failed');
     }
   };
   return (
@@ -139,10 +161,14 @@ export function TeacherPanel({
         </table>
       )}
       <button className="btn btn--mint" type="button" onClick={copy} disabled={rows.length === 0}>
-        {copied ? 'Copied ✓' : 'Copy as text'}
+        {copied === 'done' ? 'Copied ✓' : 'Copy as text'}
       </button>
-      <p role="status" className="sr-only">
-        {copied ? 'Summary copied' : ''}
+      <p role="status" className={copied === 'failed' ? 'copy-failed' : 'sr-only'}>
+        {copied === 'done'
+          ? 'Summary copied'
+          : copied === 'failed'
+            ? 'Copy did not work here. Select the table and copy it instead.'
+            : ''}
       </p>
     </Dialog>
   );

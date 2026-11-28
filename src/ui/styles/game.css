@@ -597,11 +597,11 @@
   cursor: pointer;
 }
 
-.claim:hover:not(:disabled) {
+.claim:hover:not([aria-disabled='true']) {
   background: var(--surface-2);
 }
 
-.claim:disabled {
+.claim[aria-disabled='true'] {
   cursor: default;
   opacity: 0.85;
 }
@@ -1037,4 +1037,13 @@
   height: 1em;
   vertical-align: -0.1em;
   animation: caret 1s steps(1) infinite;
+}
+
+.stage {
+  overflow-x: clip;
+}
+
+.copy-failed {
+  color: var(--madeup);
+  font-weight: 700;
 }

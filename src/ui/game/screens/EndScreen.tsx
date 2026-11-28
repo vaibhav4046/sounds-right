@@ -1,5 +1,7 @@
 import { BADGES, rankFor, type BadgeId, type Progress } from '../../../core/rewards';
 import type { RoundResult } from '../../../core/types';
+import type { AvatarItem } from '../../../core/avatar';
+import { Pip } from '../../pixel/Pip';
 import { PixelSprite } from '../../pixel/PixelSprite';
 import { BADGE_ICON, FLAME } from '../../pixel/sprites';
 import { StarRow } from '../widgets';
@@ -8,6 +10,8 @@ interface EndScreenProps {
   results: RoundResult[];
   progress: Progress;
   newBadges: BadgeId[];
+  unlocked: AvatarItem[];
+  onLocker: () => void;
   onAgain: () => void;
   onHome: () => void;
   onTeacher: () => void;
@@ -23,6 +27,8 @@ export function EndScreen({
   results,
   progress,
   newBadges,
+  unlocked,
+  onLocker,
   onAgain,
   onHome,
   onTeacher,
@@ -89,6 +95,21 @@ export function EndScreen({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {unlocked.length > 0 && (
+        <section className="unlocks panel" aria-labelledby="unlocks-title">
+          <Pip mood="wow" scale={4} tracking={false} label="" />
+          <div>
+            <h2 id="unlocks-title" className="pixel">
+              New for Pip!
+            </h2>
+            <p>{unlocked.map((entry) => entry.name).join(', ')}</p>
+          </div>
+          <button className="btn btn--mint" type="button" onClick={onLocker}>
+            Open Pip’s locker
+          </button>
         </section>
       )}
 

@@ -107,7 +107,7 @@ export function drawSprite(ctx: CanvasRenderingContext2D, art: SpriteArt, x: num
   });
 }
 
-function paintSky(width: number) {
+export function paintSky(width: number) {
   const { element, ctx } = canvas(width, SCENE_HEIGHT);
   const image = ctx.createImageData(width, SCENE_HEIGHT);
   const stops = SKY.map(hex);
@@ -287,11 +287,10 @@ function paintStreet(random: () => number, windows: Window[]) {
   return element;
 }
 
-export function buildTown(width: number, seed = 2811): TownLayers {
+export function buildStreets(seed = 2811): Omit<TownLayers, 'sky'> {
   const random = seededRandom(seed);
   const windows: Window[] = [];
   return {
-    sky: paintSky(width),
     far: paintFar(random),
     street: paintStreet(random, windows),
     windows,

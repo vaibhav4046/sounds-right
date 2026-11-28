@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { isMotionReduced } from '../a11y/prefs';
-import { buildTown, SCENE_HEIGHT, TownRenderer } from './town';
+import { buildStreets, paintSky, SCENE_HEIGHT, TownRenderer } from './town';
 
 interface TownSceneProps {
   className?: string;
@@ -15,6 +15,7 @@ export function TownScene({ className, isMoving = true }: TownSceneProps) {
     const ctx = element?.getContext('2d');
     if (!element || !ctx) return;
 
+    const streets = buildStreets();
     let renderer: TownRenderer | null = null;
     let frame = 0;
     let isVisible = true;
@@ -26,7 +27,7 @@ export function TownScene({ className, isMoving = true }: TownSceneProps) {
       element.width = width;
       element.height = SCENE_HEIGHT;
       ctx.imageSmoothingEnabled = false;
-      renderer = new TownRenderer(buildTown(width), width);
+      renderer = new TownRenderer({ ...streets, sky: paintSky(width) }, width);
       renderer.draw(ctx, 0, false);
     };
 
@@ -45,8 +46,8 @@ export function TownScene({ className, isMoving = true }: TownSceneProps) {
       resize();
       kick();
     });
-    const watcher = new IntersectionObserver(([entry]) => {
-      isVisible = entry?.isIntersecting ?? true;
+    const watcher = new IntersectionObserver((entries) => {
+      isVisible = entries[entries.length - 1]?.isIntersecting ?? true;
       kick();
     });
     sizer.observe(element);

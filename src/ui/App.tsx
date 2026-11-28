@@ -6,13 +6,19 @@ import { usePrefs } from './a11y/prefs';
 import { Game } from './game/Game';
 import { Landing } from './landing/Landing';
 import { Pip } from './pixel/Pip';
-import { loadProgress } from './storage';
+import { loadProgress, readStore, writeStore } from './storage';
+import { PipLocker } from './game/PipLocker';
+import { PipLookContext } from './pixel/Pip';
+import { sanitizeLook, type AvatarPart, type PipLook } from '../core/avatar';
 
 type Loaded = { rounds: Round[]; error: null } | { rounds: null; error: string };
 
 function tryLoad(): Loaded {
   try {
-    return { rounds: loadRounds(), error: null };
+    const rounds = loadRounds();
+    if (rounds.length === 0)
+      return { rounds: null, error: 'No round files were found in src/content/rounds.' };
+    return { rounds, error: null };
   } catch (error) {
     return {
       rounds: null,
@@ -20,6 +26,8 @@ function tryLoad(): Loaded {
     };
   }
 }
+
+const LOOK_KEY = 'sr:pip';
 
 const isPlayHash = () => window.location.hash.startsWith('#play');
 
@@ -29,6 +37,18 @@ export function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [isPlaying, setPlaying] = useState(isPlayHash);
   const [startMode, setStartMode] = useState<Mode | null>(null);
+  const [look, setLook] = useState<PipLook>(() =>
+    sanitizeLook(readStore(LOOK_KEY), loadProgress()),
+  );
+  const [isLockerOpen, setLockerOpen] = useState(false);
+
+  const changeLook = (part: AvatarPart, id: string) =>
+    setLook((current) => {
+      const next = { ...current, [part]: id };
+      writeStore(LOOK_KEY, next);
+      return next;
+    });
+  const openLocker = useCallback(() => setLockerOpen(true), []);
 
   useEffect(() => {
     const onHash = () => setPlaying(isPlayHash());
@@ -60,18 +80,31 @@ export function App() {
     );
   }
 
-  return isPlaying ? (
-    <Game
-      key={startMode ?? 'menu'}
-      rounds={content.rounds}
-      progress={progress}
-      prefs={prefs}
-      startMode={startMode}
-      onProgress={setProgress}
-      onPrefs={updatePrefs}
-      onExit={exit}
-    />
-  ) : (
-    <Landing progress={progress} onPlay={play} />
+  return (
+    <PipLookContext.Provider value={look}>
+      {isPlaying ? (
+        <Game
+          key={startMode ?? 'menu'}
+          rounds={content.rounds}
+          progress={progress}
+          prefs={prefs}
+          startMode={startMode}
+          onProgress={setProgress}
+          onPrefs={updatePrefs}
+          onExit={exit}
+          onLocker={openLocker}
+        />
+      ) : (
+        <Landing progress={progress} rounds={content.rounds} onPlay={play} onLocker={openLocker} />
+      )}
+      {isLockerOpen && (
+        <PipLocker
+          look={look}
+          progress={progress}
+          onChange={changeLook}
+          onClose={() => setLockerOpen(false)}
+        />
+      )}
+    </PipLookContext.Provider>
   );
 }

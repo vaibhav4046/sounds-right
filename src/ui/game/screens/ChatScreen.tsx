@@ -31,15 +31,16 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
           <div className="msg msg--them">
             <span className="msg__name">{round.friend}</span>
             <p>{round.friendMessage}</p>
-            <div className="link-card">
-              <span className="link-card__site">dailyscroll.news</span>
-              <strong>{round.headline}</strong>
-            </div>
           </div>
 
           <div className="msg msg--leo">
+            <span className="msg__name msg__name--leo">Leo (typing…)</span>
+            <div className="link-card">
+              <span className="link-card__site">Draft from Pip · not sent yet</span>
+              <strong>{round.headline}</strong>
+            </div>
             <h1 className="leo-think" tabIndex={-1}>
-              Leo: before I share it... which bits should I check?
+              Before I post it... which bits should I check?
             </h1>
           </div>
         </div>
@@ -52,19 +53,31 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
           {showTip && (
             <p className="tip">Tip: numbers, names and quotes are worth checking first.</p>
           )}
+          <ul className="rule-of-thumb" aria-label="Leo's rule of thumb">
+            <li>
+              🔍 Found something made up? <strong>Hold</strong>
+            </li>
+            <li>
+              ✅ Two or more checks, all found? <strong>Post</strong>
+            </li>
+            <li>
+              ❓ Still not sure? <strong>Ask someone</strong>
+            </li>
+          </ul>
           <ul className="claims">
             {article.map((fragment, i) => {
               const isChecked = state.checked.includes(fragment.slotId);
               const option = optionFor(round, fragment.slotId, fragment.optionId);
               const verdict = VERDICT_LABEL[verdictForKind(fragment.kind)];
+              const isLocked = isChecked || left === 0;
               return (
                 <li key={fragment.slotId}>
                   <button
                     type="button"
                     className={`claim ${isChecked ? `claim--checked claim--${verdictForKind(fragment.kind)}` : ''}`}
-                    disabled={isChecked || left === 0}
+                    aria-disabled={isLocked}
                     aria-describedby={isChecked ? `clue-${fragment.slotId}` : undefined}
-                    onClick={() => onCheck(fragment.slotId)}
+                    onClick={() => !isLocked && onCheck(fragment.slotId)}
                   >
                     <span className="claim__number pixel">{i + 1}</span>
                     <span className="claim__text">{fragment.sentence}</span>
@@ -86,7 +99,7 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
 
       <div className="decide" role="group" aria-label="What should Leo do?">
         <button className="btn btn--coral" type="button" onClick={() => onDecide('share')}>
-          📤 Share
+          📤 Post it
         </button>
         <button className="btn btn--sky" type="button" onClick={() => onDecide('hold')}>
           ✋ Hold
