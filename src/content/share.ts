@@ -1,6 +1,7 @@
 import type { Round } from '../core/types';
 import type { ZodIssue } from 'zod';
 import { bannedWordsIn, roundSchema } from './schema';
+import { contactProblem, isUnkind, UNKIND_MESSAGE } from './safety';
 
 /** The Round Maker caps boxes at 120 characters; leave headroom but stop abuse. */
 export const MAX_FIELD_CHARS = 200;
@@ -56,21 +57,25 @@ export function friendlyIssue(issue: ZodIssue): string {
   return capitalise(`${prefix}check ${field ?? 'this part'}.`);
 }
 
-const PERSONAL_INFO = [
-  {
-    pattern: /https?:\/\/|www\.|\.(com|net|org|co\.uk)\b/i,
-    reason: 'Links are not allowed in shared rounds.',
-  },
-  {
-    pattern: /[\w.+-]+@[\w-]+\.[\w.]+/,
-    reason: 'Email addresses are not allowed in shared rounds.',
-  },
-  { pattern: /(\d[\s-]?){7,}/, reason: 'Phone numbers are not allowed in shared rounds.' },
-  {
-    pattern: /\p{Extended_Pictographic}/u,
-    reason: 'Keep emoji out of claims, clues and explanations.',
-  },
-];
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+/** Every piece of text another pupil will see when they play the round. */
+function visibleText(round: Round): { fields: string[]; slotText: string[] } {
+  const slotText = round.slots.flatMap((slot) => [
+    slot.prompt,
+    ...slot.options.flatMap((o) => [o.text, o.clue, o.explain, o.sentence ?? '']),
+  ]);
+  const fields = [
+    round.topic,
+    round.headline,
+    round.intro,
+    round.friend,
+    round.friendMessage,
+    round.lesson,
+    ...slotText,
+  ];
+  return { fields, slotText };
+}
 
 export function checkSharedRound(raw: unknown): { round: Round } | { error: string } {
   try {
@@ -81,17 +86,16 @@ export function checkSharedRound(raw: unknown): { round: Round } | { error: stri
     const round = parsed.data;
     if (stringsIn(round).some((text) => text.length > MAX_FIELD_CHARS))
       return { error: `Keep each box under ${MAX_FIELD_CHARS} characters.` };
+    const { fields, slotText } = visibleText(round);
+    if (fields.some(isUnkind)) return { error: UNKIND_MESSAGE };
     const banned = bannedWordsIn(round);
     if (banned.length > 0) return { error: `Please use kinder words than: ${banned.join(', ')}.` };
-    const strings = round.slots.flatMap((s) => [
-      s.prompt,
-      ...s.options.flatMap((o) => [o.text, o.clue, o.explain, o.sentence ?? '']),
-    ]);
-    const text = [round.topic, round.headline, round.intro, round.lesson, ...strings].join('\n');
-    for (const rule of PERSONAL_INFO) {
-      const target = rule.reason.startsWith('Keep emoji') ? strings.join('\n') : text;
-      if (rule.pattern.test(target)) return { error: rule.reason };
+    for (const field of fields) {
+      const problem = contactProblem(field);
+      if (problem) return { error: problem };
     }
+    if (slotText.some((text) => EMOJI.test(text)))
+      return { error: 'Keep emoji out of claims, clues and explanations.' };
     const slots = round.slots.map((slot) => ({
       ...slot,
       options: slot.options.map((option) => ({ ...option, source: undefined })),
