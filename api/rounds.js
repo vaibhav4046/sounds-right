@@ -2529,7 +2529,6 @@ var bodySchema = z2.discriminatedUnion("action", [
     action: z2.literal("act"),
     code: codeSchema,
     playerId: z2.string().uuid(),
-    token: z2.string().min(20).max(80),
     move: moveSchema
   })
 ]);

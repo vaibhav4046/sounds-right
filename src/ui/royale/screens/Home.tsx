@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { normalizeCode } from '../../../core/classCode';
-import type { RoyaleState } from '../../../core/royale';
+import type { RoyaleView } from '../../../core/royale';
 import { playSfx } from '../../a11y/sound';
 import { PipLookContext } from '../../pixel/Pip';
 import { hostRoom, joinRoom, RoyaleError, warmUp, type Seat } from '../client';
@@ -10,7 +10,7 @@ export function Home({
   onSeat,
 }: {
   initialCode: string;
-  onSeat: (seat: Seat, room: RoyaleState) => void;
+  onSeat: (seat: Seat, room: RoyaleView) => void;
 }) {
   const look = useContext(PipLookContext);
   const [code, setCode] = useState(initialCode);
@@ -19,7 +19,10 @@ export function Home({
   const [error, setError] = useState<{ from: 'join' | 'host'; message: string } | null>(null);
   const valid = normalizeCode(code);
 
-  const run = async (from: 'join' | 'host', task: () => Promise<Seat & { room: RoyaleState }>) => {
+  const run = async (
+    from: 'join' | 'host',
+    task: () => Promise<Seat & { room: RoyaleView }>,
+  ) => {
     setBusy(true);
     setError(null);
     try {

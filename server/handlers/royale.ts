@@ -11,6 +11,10 @@ export default async function handler(req: VercelRequest, res: ServerResponse) {
     method: req.method ?? 'GET',
     query: req.query,
     body: req.body,
+    headers: {
+      authorization:
+        typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined,
+    },
   });
   res.statusCode = result.status;
   res.setHeader('content-type', 'application/json');

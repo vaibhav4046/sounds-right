@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { articleFromPicks } from '../../../core/article';
 import type { Round } from '../../../core/types';
 import { STAMP_LABEL } from '../../game/widgets';
-import { POINTS, standings, type RoyaleState } from '../../../core/royale';
+import { POINTS, standings, type RoyaleView } from '../../../core/royale';
 import { playSfx } from '../../a11y/sound';
 import { Pip } from '../../pixel/Pip';
 import type { Move } from '../client';
@@ -14,7 +14,7 @@ export function Results({
   send,
   round,
 }: {
-  room: RoyaleState;
+  room: RoyaleView;
   me: string;
   send: (move: Move) => void;
   round?: Round;
@@ -23,10 +23,6 @@ export function Results({
   const picks = articleOwner ? room.articles[articleOwner] : undefined;
   const ranking = standings(room);
   const mine = room.verdicts[me];
-  const checkedMine = Object.entries(room.verdicts).filter(
-    ([human]) => room.assignments[human] === me,
-  );
-  const fooled = checkedMine.filter(([, v]) => v.outcome === 'spread').length;
   const role = room.roles[me];
   const isLast = room.round + 1 >= room.roundCount;
   useEffect(() => {
@@ -47,13 +43,13 @@ export function Results({
         {role === 'human' && !mine && (
           <p>The round moved on before you decided, so there were no stars this time.</p>
         )}
-        {role === 'ai' && checkedMine.length === 0 && (
+        {role === 'ai' && room.checkedCount === 0 && (
           <p>No Human got to check your article this round.</p>
         )}
-        {role === 'ai' && checkedMine.length > 0 && (
+        {role === 'ai' && room.checkedCount > 0 && (
           <p>
-            As an AI you fooled {fooled} Human{fooled === 1 ? '' : 's'}.{' '}
-            {fooled > 0
+            As an AI you fooled {room.fooledCount} Human{room.fooledCount === 1 ? '' : 's'}.{' '}
+            {room.fooledCount > 0
               ? 'Convincing words spread fast.'
               : 'They checked first. Nice work, Humans.'}
           </p>
@@ -84,7 +80,9 @@ export function Results({
             <span className="pixel">{i + 1}</span>
             <Pip scale={2} tracking={false} look={lookOf(player)} label="" />
             <span className="leaderboard__name">{player.name}</span>
-            <span className="leaderboard__delta">+{room.roundPoints[player.id] ?? 0}</span>
+            <span className="leaderboard__delta">
+              {player.id === me ? `+${room.roundPoints[me] ?? 0}` : ''}
+            </span>
             <span className="pixel">{player.points}</span>
           </li>
         ))}

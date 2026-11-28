@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { RoyaleState } from '../../core/royale';
+import type { RoyaleView } from '../../core/royale';
 import type { PipLook } from '../../core/avatar';
 
 export interface Seat {
@@ -53,18 +53,27 @@ export function warmUp() {
   void fetch('/api/royale?code=WAKE').catch(() => undefined);
 }
 
-async function call<T>(body?: unknown, code?: string, since = -1): Promise<T> {
+interface CallOptions {
+  since?: number;
+  token?: string;
+}
+
+async function call<T>(body?: unknown, code?: string, options: CallOptions = {}): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new RoyaleError(
       'You are offline. Story, Daily and Class modes still work without internet.',
     );
   }
+  const since = options.since ?? -1;
   const query = `code=${encodeURIComponent(code ?? '')}${since >= 0 ? `&since=${since}` : ''}`;
   const response = await fetchWithRetry(
     body ? '/api/royale' : `/api/royale?${query}`,
     {
       method: body ? 'POST' : 'GET',
-      headers: body ? { 'content-type': 'application/json' } : undefined,
+      headers: {
+        ...(body ? { 'content-type': 'application/json' } : {}),
+        ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
     },
     body ? 0 : RETRY_DELAYS.length,
@@ -94,7 +103,7 @@ function saveSeat(seat: Seat | null) {
   }
 }
 
-type Joined = Seat & { room: RoyaleState };
+type Joined = Seat & { room: RoyaleView };
 
 export async function hostRoom(look: PipLook, roundCount: number): Promise<Joined> {
   const joined = await call<Joined>({ action: 'create', look, roundCount });
@@ -114,8 +123,8 @@ export type Move =
   | { type: 'article'; picks: Record<string, string> }
   | { type: 'verdict'; checked: string[]; decision: 'share' | 'hold' | 'ask' };
 
-export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
-  const [room, setRoom] = useState<RoyaleState | null>(initial);
+export function useRoyaleRoom(seat: Seat | null, initial: RoyaleView | null) {
+  const [room, setRoom] = useState<RoyaleView | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const versionRef = useRef(-1);
 
@@ -124,14 +133,14 @@ export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
     try {
       // Send the version we already hold; the server answers { unchanged: true } when nothing
       // moved, so an idle poll is ~50 bytes instead of the whole room (18 KB at 100 players).
-      const { room: next, version } = await call<{ room?: RoyaleState; version: number }>(
+      const { room: next, version } = await call<{ room?: RoyaleView; version: number }>(
         undefined,
         seat.code,
-        versionRef.current,
+        { since: versionRef.current, token: seat.token },
       );
-      if (next && version >= versionRef.current) {
+      if (version >= versionRef.current) {
         versionRef.current = version;
-        setRoom(next);
+        if (next) setRoom(next);
       }
       setError(null);
     } catch (problem) {
@@ -152,7 +161,16 @@ export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
     async (move: Move) => {
       if (!seat) return;
       try {
-        const { room: next } = await call<{ room: RoyaleState }>({ action: 'act', ...seat, move });
+        const { room: next } = await call<{ room: RoyaleView }>(
+          {
+            action: 'act',
+            code: seat.code,
+            playerId: seat.playerId,
+            move,
+          },
+          undefined,
+          { token: seat.token },
+        );
         setRoom(next);
         if (move.type === 'leave') saveSeat(null);
         void refresh();

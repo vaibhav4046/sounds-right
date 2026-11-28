@@ -8,6 +8,7 @@ import {
   reduceRoyale,
   standings,
   waitingFor,
+  viewFor,
   type RoyaleAction,
   type RoyalePlayer,
   type RoyaleState,
@@ -247,5 +248,71 @@ describe('practice bots', () => {
     expect(reduceRoyale(full, { type: 'bots', id: 'p0', bots: bots(2) }, rounds)).toBe(full);
     const withBots = run(lobby, [{ type: 'bots', id: 'p0', bots: bots(2) }]);
     expect(Object.values(withBots.players).filter((p) => p.bot)).toHaveLength(2);
+  });
+});
+
+describe('player views', () => {
+  it('hides game data in the lobby and other players roles while writing', () => {
+    const lobby = room(6);
+    const lobbyView = viewFor(lobby, 'p0');
+    expect(lobbyView.roles).toEqual({});
+    expect(lobbyView.articles).toEqual({});
+    expect(lobbyView.assignments).toEqual({});
+    expect(lobbyView.verdicts).toEqual({});
+    expect(lobbyView.order.every((round) => round === -1)).toBe(true);
+
+    let writing = run(lobby, [{ type: 'start', id: 'p0' }]);
+    const aiIds = Object.keys(writing.roles).filter((id) => writing.roles[id] === 'ai');
+    writing = run(writing, [{ type: 'article', id: aiIds[0]!, picks: ALL_FAKE }]);
+    const human = Object.keys(writing.roles).find((id) => writing.roles[id] === 'human')!;
+    const view = viewFor(writing, human);
+    expect(view.roles).toEqual({ [human]: 'human' });
+    expect(view.articles).toEqual({});
+    expect(view.assignments).toEqual({});
+    expect(view.verdicts).toEqual({});
+    expect(view.pendingCount).toBe(1);
+
+    const submitted = viewFor(writing, aiIds[0]!);
+    expect(submitted.articleSubmitted).toBe(true);
+    expect(submitted.articles).toEqual({});
+  });
+
+  it('shows a checker only their assigned article and reveals only their verdict at results', () => {
+    let state = run(room(2, 1), [{ type: 'start', id: 'p0' }]);
+    const ai = Object.keys(state.roles).find((id) => state.roles[id] === 'ai')!;
+    const human = Object.keys(state.roles).find((id) => state.roles[id] === 'human')!;
+    state = run(state, [{ type: 'article', id: ai, picks: ALL_FAKE }]);
+
+    const checking = viewFor(state, human);
+    expect(checking.assignments).toEqual({ [human]: ai });
+    expect(checking.articles).toEqual({ [ai]: ALL_FAKE });
+    expect(checking.roles).toEqual({ [human]: 'human' });
+    expect(checking.verdicts).toEqual({});
+    expect(checking.pendingCount).toBe(1);
+
+    state = run(state, [{ type: 'verdict', id: human, checked: ['s1', 's2'], decision: 'share' }]);
+    const humanResults = viewFor(state, human);
+    expect(humanResults.verdicts).toEqual({ [human]: state.verdicts[human] });
+    expect(humanResults.articles).toEqual({ [ai]: ALL_FAKE });
+    expect(humanResults.assignments).toEqual({ [human]: ai });
+    expect(humanResults.roundPoints).toEqual({ [human]: state.roundPoints[human] });
+    expect(humanResults.fooledCount).toBe(0);
+
+    const aiResults = viewFor(state, ai);
+    expect(aiResults.verdicts).toEqual({});
+    expect(aiResults.articles).toEqual({ [ai]: ALL_FAKE });
+    expect(aiResults.assignments).toEqual({});
+    expect(aiResults.roundPoints).toEqual({ [ai]: state.roundPoints[ai] });
+    expect(aiResults.fooledCount).toBe(1);
+    expect(aiResults.checkedCount).toBe(1);
+
+    const podium = run(state, [{ type: 'next', id: 'p0' }]);
+    const podiumView = viewFor(podium, human);
+    expect(podiumView.verdicts).toEqual({});
+    expect(podiumView.articles).toEqual({});
+    expect(podiumView.assignments).toEqual({});
+    expect(podiumView.roles).toEqual({});
+    expect(podiumView.roundPoints).toEqual({});
+    expect(podiumView.checkedCount).toBe(0);
   });
 });

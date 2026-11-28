@@ -42,6 +42,14 @@ export interface RoyaleState {
   roundPoints: Record<string, number>;
 }
 
+export interface RoyaleView extends RoyaleState {
+  pendingCount: number;
+  articleSubmitted: boolean;
+  verdictSubmitted: boolean;
+  fooledCount: number;
+  checkedCount: number;
+}
+
 export type RoyaleAction =
   | { type: 'join'; player: RoyalePlayer }
   | { type: 'start'; id: string }
@@ -108,6 +116,54 @@ export function waitingFor(state: RoyaleState): string[] {
   if (state.phase === 'check')
     return Object.keys(state.assignments).filter((id) => !state.verdicts[id]);
   return [];
+}
+
+export function viewFor(state: RoyaleState, playerId: string): RoyaleView {
+  const activeRound = ['write', 'check', 'results'].includes(state.phase);
+  const role =
+    ['write', 'check', 'results'].includes(state.phase) ? state.roles[playerId] : undefined;
+  const assignment =
+    state.phase === 'check' || state.phase === 'results'
+      ? state.assignments[playerId]
+      : undefined;
+  const articleOwner =
+    state.phase === 'results' && role === 'ai' ? playerId : assignment;
+  const article = articleOwner ? state.articles[articleOwner] : undefined;
+  const verdict = state.phase === 'results' ? state.verdicts[playerId] : undefined;
+  const fooledCount =
+    state.phase === 'results' && role === 'ai'
+      ? Object.entries(state.verdicts).filter(
+          ([humanId, result]) =>
+            state.assignments[humanId] === playerId && result.outcome === 'spread',
+        ).length
+      : 0;
+  const checkedCount =
+    state.phase === 'results' && role === 'ai'
+      ? Object.keys(state.verdicts).filter((humanId) => state.assignments[humanId] === playerId)
+          .length
+      : 0;
+  const articles: Record<string, Record<string, string>> = {};
+  if (articleOwner && article) articles[articleOwner] = article;
+  const roundPoints: Record<string, number> = {};
+  const points = state.phase === 'results' ? state.roundPoints[playerId] : undefined;
+  if (points !== undefined) roundPoints[playerId] = points;
+
+  return {
+    ...state,
+    order: state.order.map((round, index) =>
+      activeRound && index === state.round ? round : -1,
+    ),
+    roles: role ? { [playerId]: role } : {},
+    articles,
+    assignments: assignment ? { [playerId]: assignment } : {},
+    verdicts: verdict ? { [playerId]: verdict } : {},
+    roundPoints,
+    pendingCount: waitingFor(state).length,
+    articleSubmitted: Boolean(state.articles[playerId]),
+    verdictSubmitted: Boolean(state.verdicts[playerId]),
+    fooledCount,
+    checkedCount,
+  };
 }
 
 const CHECK_ORDER: SlotType[] = ['statistic', 'expert', 'quote', 'claim'];
