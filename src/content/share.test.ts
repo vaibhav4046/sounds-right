@@ -1,5 +1,5 @@
 import sleep from './rounds/01-sleep.json';
-import { checkSharedRound } from './share';
+import { checkSharedRound, MAX_FIELD_CHARS, MAX_ROUND_CHARS } from './share';
 import { MINECRAFT_TEMPLATE } from './templates';
 
 type Draft = ReturnType<typeof clone>;
@@ -31,6 +31,20 @@ describe('checkSharedRound', () => {
     const result = checkSharedRound(round);
     expect(result).toHaveProperty('error');
     expect(('error' in result && result.error.length) || 0).toBeGreaterThan(5);
+  });
+
+  it('rejects a giant field the Round Maker could never produce', () => {
+    const round = clone();
+    round.intro = 'A'.repeat(MAX_FIELD_CHARS + 1);
+    expect(checkSharedRound(round)).toEqual({
+      error: `Keep each box under ${MAX_FIELD_CHARS} characters.`,
+    });
+  });
+
+  it('rejects an oversized payload before parsing it', () => {
+    const round = clone();
+    round.intro = 'A'.repeat(MAX_ROUND_CHARS);
+    expect(checkSharedRound(round)).toHaveProperty('error');
   });
 
   it('rejects junk', () => {
