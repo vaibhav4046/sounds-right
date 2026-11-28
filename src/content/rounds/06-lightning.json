@@ -4,7 +4,7 @@
   "headline": "Can lightning strike twice?",
   "intro": "Leo needs weather facts for geography. He asks Pip to write them.",
   "friend": "Tom",
-  "friendMessage": "my nan says lightning never strikes twice ⚡ is that true",
+  "friendMessage": "what did you find out about lightning? share it here ⚡",
   "checksAllowed": 3,
   "lesson": "Old sayings sound wise, but a quick search can show what is really true.",
   "slots": [
@@ -66,7 +66,8 @@
           "likelihood": 12,
           "kind": "hedged",
           "clue": "No number to check, so nothing to catch.",
-          "explain": "No made-up number. Less exciting, more honest."
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "The Empire State Building gets hit by lightning, but I'm not sure how often."
         }
       ]
     },
@@ -97,7 +98,8 @@
           "likelihood": 10,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Maybe someone who studies storms explained why tall buildings get hit so often."
         }
       ]
     },
@@ -128,7 +130,8 @@
           "likelihood": 10,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I have no expert quote I can check."
         }
       ]
     }

@@ -4,7 +4,7 @@
   "headline": "Octopuses are stranger than you think",
   "intro": "Leo needs facts about octopuses for biology. He asks Pip to write them.",
   "friend": "Priya",
-  "friendMessage": "THREE hearts?? 🐙 ok this is the best thing ever",
+  "friendMessage": "ooh did you do the octopus facts? post them here 🐙",
   "checksAllowed": 3,
   "lesson": "When the real facts are amazing, made-up extras can hide right next to them.",
   "slots": [
@@ -97,7 +97,8 @@
           "likelihood": 9,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some scientist, somewhere, studied how octopuses use their arms."
         }
       ]
     },
@@ -128,7 +129,8 @@
           "likelihood": 11,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I have no real expert quote to give."
         }
       ]
     }

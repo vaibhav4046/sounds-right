@@ -4,7 +4,7 @@
   "headline": "The truth about goldfish memory",
   "intro": "Leo needs goldfish facts for a talk about pets. He asks Pip to write them.",
   "friend": "Aisha",
-  "friendMessage": "lol my goldfish def remembers me 🐟 is this true",
+  "friendMessage": "is the goldfish memory thing true? post your facts 🐟",
   "checksAllowed": 3,
   "lesson": "A saying everyone repeats can still be untrue, so it is worth a quick check.",
   "slots": [
@@ -97,7 +97,8 @@
           "likelihood": 9,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some experts may have shown that goldfish can be trained."
         }
       ]
     },
@@ -128,7 +129,8 @@
           "likelihood": 11,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I don't have a real expert quote for this."
         }
       ]
     }

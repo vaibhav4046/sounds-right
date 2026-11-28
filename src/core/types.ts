@@ -13,6 +13,7 @@ export interface Option {
   kind: OptionKind;
   clue: string;
   explain: string;
+  sentence?: string;
 }
 
 export interface Slot {

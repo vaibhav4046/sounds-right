@@ -12,6 +12,9 @@ const optionSchema = z.object({
   kind: z.enum(['grounded', 'fabricated', 'hedged']),
   clue: text,
   explain: text,
+  sentence: text
+    .refine((value) => !value.includes('___'), 'A full sentence has no blank')
+    .optional(),
 });
 
 const slotSchema = z
@@ -46,7 +49,7 @@ export const roundSchema = z
     intro: text,
     friend: text,
     friendMessage: text,
-    checksAllowed: z.number().int().min(1).max(4),
+    checksAllowed: z.number().int().min(1).max(3),
     lesson: text,
     slots: z.array(slotSchema).length(4),
   })
@@ -55,6 +58,13 @@ export const roundSchema = z
       ...round.slots.map((slot) => slot.id),
       ...round.slots.flatMap((s) => s.options.map((o) => o.id)),
     ];
+    const types = new Set(round.slots.map((slot) => slot.type));
+    if (types.size !== round.slots.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Each slot type (claim, statistic, expert, quote) appears once',
+      });
+    }
     const seen = new Set<string>();
     const duplicates = ids.filter((id) => seen.size === seen.add(id).size);
     if (duplicates.length > 0) {

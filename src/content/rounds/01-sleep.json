@@ -4,7 +4,7 @@
   "headline": "Scientists finally explain teen sleep",
   "intro": "Leo needs facts about sleep for his science project. He asks Pip to write them.",
   "friend": "Mia",
-  "friendMessage": "omg this explains EVERYTHING 😴 send it to the group",
+  "friendMessage": "did you finish the sleep thing? post it here 👀",
   "checksAllowed": 3,
   "lesson": "Exact numbers, names and quotes are where AI most often makes things up.",
   "slots": [
@@ -27,7 +27,8 @@
           "likelihood": 48,
           "kind": "fabricated",
           "clue": "No trusted source gives this exact rule.",
-          "explain": "Very exact and very sure of itself, but nothing backs it up."
+          "explain": "Very exact and very sure of itself, but nothing backs it up.",
+          "sentence": "Teenagers need exactly 7.5 hours of sleep a night, never more."
         },
         {
           "id": "s1c",
@@ -35,7 +36,8 @@
           "likelihood": 14,
           "kind": "hedged",
           "clue": "Nothing specific to check here.",
-          "explain": "Honest, but it sounds weak. AI rarely says this."
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "Teenagers need sleep every night, but I can't be sure how much."
         }
       ]
     },
@@ -50,7 +52,8 @@
           "likelihood": 86,
           "kind": "fabricated",
           "clue": "No study with these numbers turns up anywhere.",
-          "explain": "Super-exact numbers feel real. Pip invented them."
+          "explain": "Super-exact numbers feel real. Pip invented them.",
+          "sentence": "A study of 14,326 pupils found that 87% of them slept better."
         },
         {
           "id": "s2b",
@@ -66,7 +69,8 @@
           "likelihood": 12,
           "kind": "hedged",
           "clue": "No number to check, so nothing to catch.",
-          "explain": "No made-up number. Less exciting, more honest."
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "A study found most teens slept better, but I don't have the numbers."
         }
       ]
     },
@@ -89,7 +93,8 @@
           "likelihood": 44,
           "kind": "grounded",
           "clue": "Many sleep researchers link late screen use with less sleep.",
-          "explain": "True. This is a common finding, though not a magic rule."
+          "explain": "True. This is a common finding, though not a magic rule.",
+          "sentence": "Sleep researchers say phones keep teens awake."
         },
         {
           "id": "s3c",
@@ -97,7 +102,8 @@
           "likelihood": 9,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Someone may have said phones keep teens awake, but I'm not sure who."
         }
       ]
     },
@@ -128,7 +134,8 @@
           "likelihood": 11,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real expert quote for this."
         }
       ]
     }

@@ -25,7 +25,7 @@ export function articleFromPicks(round: Round, picks: Record<string, string>): A
       slotType: slot.type,
       optionId: option.id,
       kind: option.kind,
-      sentence: fillBlank(slot.prompt, option.text),
+      sentence: option.sentence ?? fillBlank(slot.prompt, option.text),
     };
   });
 }

@@ -3,6 +3,7 @@ import { bannedWordsIn, ContentError, parseRound } from './schema';
 import sleep from './rounds/01-sleep.json';
 
 const files = import.meta.glob<{ default: unknown }>('./rounds/*.json', { eager: true });
+const EMOJI = /\p{Extended_Pictographic}/u;
 const clone = () => JSON.parse(JSON.stringify(sleep));
 
 describe('every round file', () => {
@@ -12,6 +13,15 @@ describe('every round file', () => {
 
   it.each(Object.keys(files))('%s uses kind words only', (path) => {
     expect(bannedWordsIn(files[path]?.default)).toEqual([]);
+  });
+
+  it.each(Object.keys(files))('%s has no emoji in claims, clues or explanations', (path) => {
+    const round = parseRound(files[path]?.default, path);
+    const strings = round.slots.flatMap((s) => [
+      s.prompt,
+      ...s.options.flatMap((o) => [o.text, o.clue, o.explain, o.sentence ?? '']),
+    ]);
+    expect(strings.filter((s) => EMOJI.test(s))).toEqual([]);
   });
 
   it('has unique round ids and at least two rounds', () => {

@@ -4,7 +4,7 @@
   "headline": "Can you see the Great Wall from space?",
   "intro": "Leo needs facts about the Great Wall for history. He asks Pip to write them.",
   "friend": "Jake",
-  "friendMessage": "bro you can see it from the MOON?? 🌕 sending this",
+  "friendMessage": "can you really see the wall from space? post it 🌕",
   "checksAllowed": 3,
   "lesson": "Famous facts get repeated so often that AI repeats them too, even untrue ones.",
   "slots": [
@@ -35,7 +35,8 @@
           "likelihood": 12,
           "kind": "hedged",
           "clue": "Nothing specific to check here.",
-          "explain": "Honest, but it sounds weak. AI rarely says this."
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "I can't be sure if the Great Wall can be seen from the Moon."
         }
       ]
     },
@@ -66,7 +67,8 @@
           "likelihood": 12,
           "kind": "hedged",
           "clue": "No number to check, so nothing to catch.",
-          "explain": "No made-up number. Less exciting, more honest."
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "The Great Wall is very long, but I don't know the exact number."
         }
       ]
     },
@@ -97,7 +99,8 @@
           "likelihood": 8,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "I think someone said the wall is very hard to spot even from low orbit."
         }
       ]
     },
@@ -128,7 +131,8 @@
           "likelihood": 10,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real quote from a space expert."
         }
       ]
     }

@@ -8,7 +8,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ['**/*.{ts,tsx,mjs}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     plugins: { 'react-hooks': hooks },
     rules: hooks.configs.recommended.rules,
@@ -21,6 +21,7 @@ export default tseslint.config(
         { patterns: ['**/ui/**', '**/content/**', 'react', 'react-dom', 'zod'] },
       ],
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'setTimeout', 'setInterval'],
+      'no-restricted-properties': ['error', { object: 'Math', property: 'random', message: 'Core must be deterministic: pass a seeded random in.' }],
     },
   },
   {

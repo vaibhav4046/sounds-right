@@ -4,7 +4,7 @@
   "headline": "How AI chatbots really answer you",
   "intro": "Leo's school project is about AI. He asks Pip to explain how chatbots answer questions.",
   "friend": "Sam",
-  "friendMessage": "wait so THAT'S how chatbots work?? 🤖 posting this",
+  "friendMessage": "how do chatbots actually work? share what you found 🤖",
   "checksAllowed": 3,
   "lesson": "Even an AI explaining AI can sound sure about things it made up.",
   "slots": [
@@ -97,7 +97,8 @@
           "likelihood": 8,
           "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend."
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "I think someone warned that chatbots can sound sure but be mistaken."
         }
       ]
     },
@@ -128,7 +129,8 @@
           "likelihood": 10,
           "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest."
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I don't have a real expert quote for this."
         }
       ]
     }
