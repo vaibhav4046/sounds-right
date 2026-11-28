@@ -36,6 +36,11 @@
   color: var(--gold);
 }
 
+/* Easy-read turns --text dark, which left the nav at 1.12:1 on the night header. */
+:root[data-easy='true'] .site-header {
+  background: var(--surface-2);
+}
+
 .hero {
   position: relative;
   display: grid;
@@ -99,6 +104,11 @@
   font-size: clamp(1.15rem, 2.4vw, 1.6rem);
   font-weight: 700;
   text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* The lede always sits on the night-time town, so keep it light in Easy-read too. */
+:root[data-easy='true'] .hero__lede {
+  color: #fff;
 }
 
 .hero__actions {
