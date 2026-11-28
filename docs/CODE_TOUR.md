@@ -41,6 +41,8 @@ We used Claude Code as a pair programmer and say exactly how in the README. We d
 | `room.ts` | Same-device live leaderboard and random safe nicknames |
 | `royale.ts` | `reduceRoyale`: online AI vs Humans. Roles rotate, humans are spread across AI articles, points, practice bots |
 | `summary.ts` | The teacher summary table and text |
+| `session.ts` | Picks which rounds a game plays: 4 per story, the daily round, or a class code's set |
+| `run.ts` | Saves a game after every move and restores it after Back or a refresh |
 
 ## content/
 

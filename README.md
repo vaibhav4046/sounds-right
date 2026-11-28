@@ -67,12 +67,17 @@ Stars, 9 badges, 5 ranks from Rookie checker to Truth keeper, confetti on a perf
 ## Sound and voice
 
 - **Character voices** (ElevenLabs): Pip, Leo and a guide speak at each step. The 19 lines are generated once by `scripts/make-voices.ts` and shipped as small MP3 files, so no API key ever reaches the browser.
-- **Chiptune sound effects** made in code with the Web Audio API. One button mutes voices and sounds together.
+- **Chiptune sound effects** made in code with the Web Audio API.
+- **Sound is off by default**, so a classroom starts quiet. One button in the game bar turns voices and sounds on or off together.
 - **Read aloud** on every screen uses the best voice on the device, one sentence at a time.
 
 ## Facts and sources
 
 Every true claim links to a source (CDC, NIH, NASA, NOAA, Smithsonian, Guinness World Records, World Athletics, Britannica and others), shown on the reveal as "Check it yourself". A test fails if any true claim has no source. Made-up claims use invented names only and never put words in a real person's or brand's mouth.
+
+## Progress is never lost
+
+A story is saved after every move, in the browser only. Pressing Back or refreshing mid-round carries on where the pupil left off. A round can appear only once per game, so stars cannot be farmed by repeating one.
 
 ## Accessibility
 
@@ -108,6 +113,7 @@ node scripts/royale-smoke.mjs http://localhost:5180 12   # concurrent online tes
                                          ▼
   core/              machine (reduce) · scoring · article · daily · rewards
   (pure TypeScript)  avatar · classCode · room · royale (reduceRoyale) · shuffle · summary
+                     session (which rounds to play) · run (save and restore a game)
                      no React, no DOM, no timers, no Math.random
                ┌─────────────────────────┴─────────────────────────┐
                ▼                                                   ▼
@@ -141,6 +147,12 @@ Pupils can also make rounds in the browser with the **Round Maker** and share th
 - **Browser tests (Playwright):** full story, keyboard-only play, check limits, rapid repeat taps, back/forward/reload, blocked storage, phone and iPad layouts, reduced motion, teacher summary with a same-origin-only network check, settings, tutorial, locker, class codes, online rooms with several players, Round Maker sharing and axe accessibility scans.
 - **Live smoke test:** concurrent players against the deployed API.
 - **CI** runs lint, type check, unit tests with coverage and the build on every push.
+
+## Working on this repo
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Push a branch, open a pull request, and Vercel comments a preview link to test on any device. When CI passes, the pull request merges itself and the live site updates.
+
+More docs: [code tour](docs/CODE_TOUR.md) · [demo checklist](DEMO.md) · [design decisions](DECISIONS.md) · [simulated playtest](docs/PLAYTEST_SIMULATED.md)
 
 ## How we used AI
 
