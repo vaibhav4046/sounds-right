@@ -41,6 +41,8 @@ export interface Progress {
   totalStars: number;
   roundsPlayed: number;
   badges: BadgeId[];
+  /** Best stars per round key, so replays only add stars you have not earned before. */
+  best?: Record<string, number>;
 }
 
 export const emptyProgress: Progress = {
@@ -50,6 +52,7 @@ export const emptyProgress: Progress = {
   totalStars: 0,
   roundsPlayed: 0,
   badges: [],
+  best: {},
 };
 
 export interface Rank {
@@ -96,24 +99,61 @@ function earnedBadges(
   return checks.filter(([, earned]) => earned).map(([id]) => id);
 }
 
+type Recorded = { progress: Progress; newBadges: BadgeId[] };
+
+/** Saves one finished round straight away, so leaving mid-story never loses it. */
+export function recordRound(
+  progress: Progress,
+  result: RoundResult,
+  key: string,
+  today: string,
+): Recorded {
+  const streak = nextStreak(progress, today);
+  const owned = new Set(progress.badges);
+  const newBadges = earnedBadges([result], streak, false).filter((id) => !owned.has(id));
+  const before = progress.best?.[key] ?? 0;
+  return {
+    newBadges,
+    progress: {
+      ...progress,
+      streak,
+      bestStreak: Math.max(progress.bestStreak, streak),
+      lastDay: today,
+      totalStars: progress.totalStars + Math.max(0, result.stars - before),
+      roundsPlayed: progress.roundsPlayed + 1,
+      badges: [...progress.badges, ...newBadges],
+      best: { ...progress.best, [key]: Math.max(before, result.stars) },
+    },
+  };
+}
+
+/** Badges that need the whole story, such as a clean sweep. Adds no stars. */
+export function finishStory(
+  progress: Progress,
+  results: readonly RoundResult[],
+  isFullStory: boolean,
+): Recorded {
+  const owned = new Set(progress.badges);
+  const newBadges = earnedBadges(results, progress.streak, isFullStory).filter(
+    (id) => !owned.has(id),
+  );
+  return { newBadges, progress: { ...progress, badges: [...progress.badges, ...newBadges] } };
+}
+
 export function recordSession(
   progress: Progress,
   results: readonly RoundResult[],
   today: string,
   isFullStory: boolean,
-): { progress: Progress; newBadges: BadgeId[] } {
-  const streak = nextStreak(progress, today);
-  const owned = new Set(progress.badges);
-  const newBadges = earnedBadges(results, streak, isFullStory).filter((id) => !owned.has(id));
-  return {
-    newBadges,
-    progress: {
-      streak,
-      bestStreak: Math.max(progress.bestStreak, streak),
-      lastDay: today,
-      totalStars: progress.totalStars + results.reduce((sum, r) => sum + r.stars, 0),
-      roundsPlayed: progress.roundsPlayed + results.length,
-      badges: [...progress.badges, ...newBadges],
-    },
-  };
+  keyFor: (result: RoundResult) => string = (result) => result.roundId,
+): Recorded {
+  let current = progress;
+  const newBadges: BadgeId[] = [];
+  for (const result of results) {
+    const step = recordRound(current, result, keyFor(result), today);
+    current = step.progress;
+    newBadges.push(...step.newBadges);
+  }
+  const end = finishStory(current, results, isFullStory);
+  return { progress: end.progress, newBadges: [...newBadges, ...end.newBadges] };
 }

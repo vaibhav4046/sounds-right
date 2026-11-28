@@ -57,7 +57,7 @@ var roundSchema = z.object({
   intro: text,
   friend: text,
   friendMessage: text,
-  checksAllowed: z.number().int().min(1).max(3),
+  checksAllowed: z.number().int().min(2).max(3),
   lesson: text,
   slots: z.array(slotSchema).length(4)
 }).superRefine((round, ctx) => {
@@ -105,6 +105,208 @@ ${details.join("\n")}`);
   }
 };
 
+// src/content/safety.ts
+var UNKIND_MESSAGE = "Please keep it kind: no insults, swearing or rude words.";
+var LINK_MESSAGE = "Links are not allowed in shared rounds.";
+var EMAIL_MESSAGE = "Email addresses are not allowed in shared rounds.";
+var PHONE_MESSAGE = "Phone numbers are not allowed in shared rounds.";
+var HANDLE_MESSAGE = "Usernames and social media handles are not allowed in shared rounds.";
+var WORDS = [
+  // insults
+  "stupid",
+  "idiot",
+  "idiotic",
+  "dumb",
+  "dumbo",
+  "liar",
+  "loser",
+  "moron",
+  "ugly",
+  "freak",
+  "weirdo",
+  "pathetic",
+  "useless",
+  "worthless",
+  "smelly",
+  "minger",
+  "minging",
+  "fatty",
+  "fatso",
+  "porky",
+  "retard",
+  "retarded",
+  "spaz",
+  "spastic",
+  "mong",
+  "nonce",
+  "slag",
+  "skank",
+  "tramp",
+  "scum",
+  "scumbag",
+  "thicko",
+  "dweeb",
+  "cretin",
+  "imbecile",
+  // swearing and rude words
+  "ass",
+  "arse",
+  "arsehole",
+  "asshole",
+  "bastard",
+  "bollocks",
+  "bugger",
+  "crap",
+  "damn",
+  "piss",
+  "pissed",
+  "dick",
+  "dickhead",
+  "cock",
+  "prick",
+  "tosser",
+  "wanker",
+  "bellend",
+  "tits",
+  "boobs",
+  "porn",
+  "nude",
+  "nudes",
+  "horny",
+  "douche",
+  "cunt"
+];
+var STEMS = [
+  "fuck",
+  "shit",
+  "bitch",
+  "twat",
+  "wank",
+  "whore",
+  "slut",
+  "nigger",
+  "nigga",
+  "faggot"
+];
+var PHRASES = [
+  /\bkys\b/,
+  /\bkill (?:your ?self|ur ?self|yourselves)\b/,
+  /\bgo (?:and )?die\b/,
+  /\b(?:nobody|no one|noone|noi) likes\b/,
+  /\b(?:everyone|everyi|everybody) hates\b/,
+  /\bi hate (?:you|u)\b/
+];
+var ENDINGS = [
+  "",
+  "s",
+  "es",
+  "ed",
+  "er",
+  "ers",
+  "est",
+  "ing",
+  "ings",
+  "y",
+  "ies",
+  "ic",
+  "ish",
+  "head",
+  "heads",
+  "face",
+  "faces"
+];
+var LEET = {
+  "0": "o",
+  "1": "i",
+  "3": "e",
+  "4": "a",
+  "5": "s",
+  "7": "t",
+  "8": "b",
+  "9": "g",
+  "@": "a",
+  $: "s",
+  "!": "i",
+  "|": "i",
+  "+": "t",
+  "\u20AC": "e",
+  "\xA3": "l"
+};
+var MASK_CHAR = /[*#_]/;
+var GAP = /_{3,}/g;
+function fold(text2) {
+  return text2.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "").toLowerCase();
+}
+var collapse = (word) => word.replace(/(.)\1+/g, "$1");
+var COLLAPSED_WORDS = new Set(WORDS.map(collapse).filter((word) => word.length >= 4));
+var isWord = (candidate) => WORDS.some(
+  (word) => candidate.startsWith(word) && ENDINGS.includes(candidate.slice(word.length))
+);
+function wordMatches(token) {
+  if (STEMS.some((stem) => token.includes(stem))) return true;
+  if (isWord(token)) return true;
+  return /(.)\1{2,}/.test(token) && (isWord(token.replace(/(.)\1{2,}/g, "$1")) || COLLAPSED_WORDS.has(collapse(token)));
+}
+function maskedMatches(token) {
+  const known = token.replace(/[^a-z]/g, "").length;
+  if (known === 0 || known === 1 && !/[*#_]{2,}/.test(token)) return false;
+  const pattern = new RegExp(
+    `^${token.split(/([*#_]+)/).map((part) => MASK_CHAR.test(part) ? "[a-z]{1,3}" : part.replace(/[^a-z]/g, "")).join("")}$`
+  );
+  return [...WORDS, ...STEMS].some((word) => ENDINGS.some((ending) => pattern.test(word + ending)));
+}
+function spacedOut(text2) {
+  const runs = /(?:^|[\s,])((?:[\p{L}\p{N}*@$!][\s.-]){2,}[\p{L}\p{N}*@$!])(?=$|[\s,.!?])/gu;
+  return [...text2.matchAll(runs)].map((match) => (match[1] ?? "").replace(/[\s.-]/g, ""));
+}
+var deLeet = (token) => new RegExp("\\p{L}", "u").test(token) ? [...token].map((char) => LEET[char] ?? char).join("") : token;
+var EDGE_PUNCTUATION = /^[.,;:'"()[\]{}?…“”‘’«»-]+|[.,;:'"()[\]{}?…“”‘’«»-]+$/g;
+function isUnkind(raw) {
+  const text2 = fold(raw).replace(GAP, " ");
+  const tokens = [...text2.split(/\s+/), ...spacedOut(text2)].map((token) => token.replace(EDGE_PUNCTUATION, "")).flatMap((token) => [token, token.replace(/[!|$@]+$/, "")]).filter(Boolean);
+  for (const token of tokens) {
+    for (const part of token.split(/[^\p{L}\p{N}*#_@$!|+€£]+/u).filter(Boolean)) {
+      const letters = deLeet(part);
+      const hit = MASK_CHAR.test(letters) ? maskedMatches(letters) : wordMatches(letters.replace(/[^a-z]/g, ""));
+      if (hit) return true;
+    }
+  }
+  const sentence = text2.split(/\s+/).map((word) => deLeet(word).replace(/[^a-z]/g, "")).join(" ");
+  return PHRASES.some((phrase) => phrase.test(sentence));
+}
+function unhideDots(text2) {
+  return text2.replace(/\s*[[({]\s*(?:dot|\.)\s*[\])}]\s*/g, ".").replace(/\s+dot\s+/g, ".").replace(/\s*[[({]\s*at\s*[\])}]\s*/g, "@").replace(/\s+slash\s+/g, "/");
+}
+var TLD = "(?:com|net|org|uk|gg|io|ly|me|tv|app|xyz|co|info|biz|link|site|online|live|gl|be)";
+var LINK = new RegExp(
+  `https?:|\\bwww\\b|\\b[a-z0-9-]+\\.${TLD}\\b|\\bdiscord\\s*\\.?\\s*gg\\b|\\bbit\\s*\\.\\s*ly\\b`
+);
+var EMAIL = new RegExp(`[\\w.+-]+\\s*@\\s*[\\w-]+\\.[\\w.]+|\\b\\w+ at \\w+\\.${TLD}\\b`);
+var PHONE = /\+?\(?\d(?:[\s\-()]{0,2}\d){6,}/;
+var PLATFORM = "(?:snap(?:chat)?|sc|insta(?:gram)?|ig|tik ?tok|discord|whats ?app|kik|telegram|twitter|threads|roblox|xbox|psn|steam|fortnite|twitch|youtube)";
+var TAG_PLATFORM = "(?:snap(?:chat)?|sc|insta(?:gram)?|ig|kik|discord)";
+var HANDLE = [
+  // an @handle that is not part of an email address
+  /(?:^|[^\w.])@[a-z0-9_.]{3,}/,
+  // "sc: jake", "insta - jake", "snap = jake"
+  new RegExp(`\\b${TAG_PLATFORM}\\s*[:=]`),
+  // "snapchat jake_b07", "my insta is jake.b07": a name with a digit or underscore after a platform
+  new RegExp(
+    `\\b${PLATFORM}\\b[\\s:@-]*(?:(?:is|me|on|at|id|name|username|user|handle|tag)\\b[\\s:@-]*)*@?(?=[a-z0-9._]*[a-z])(?=[a-z0-9._]*[\\d_])[a-z0-9._]{3,}`
+  ),
+  // asking to be contacted
+  /\b(?:add|dm|message|msg|text|follow|friend) me\b/,
+  new RegExp(`\\bmy (?:${PLATFORM}|number|user ?name|handle)\\b`)
+];
+function contactProblem(raw) {
+  const text2 = unhideDots(fold(raw));
+  if (EMAIL.test(text2)) return EMAIL_MESSAGE;
+  if (LINK.test(text2)) return LINK_MESSAGE;
+  if (PHONE.test(text2)) return PHONE_MESSAGE;
+  if (HANDLE.some((pattern) => pattern.test(text2))) return HANDLE_MESSAGE;
+  return null;
+}
+
 // src/content/share.ts
 var MAX_FIELD_CHARS = 200;
 var MAX_ROUND_CHARS = 16e3;
@@ -151,21 +353,23 @@ function friendlyIssue(issue) {
     return capitalise(`${prefix}fill in ${field}.`);
   return capitalise(`${prefix}check ${field ?? "this part"}.`);
 }
-var PERSONAL_INFO = [
-  {
-    pattern: /https?:\/\/|www\.|\.(com|net|org|co\.uk)\b/i,
-    reason: "Links are not allowed in shared rounds."
-  },
-  {
-    pattern: /[\w.+-]+@[\w-]+\.[\w.]+/,
-    reason: "Email addresses are not allowed in shared rounds."
-  },
-  { pattern: /(\d[\s-]?){7,}/, reason: "Phone numbers are not allowed in shared rounds." },
-  {
-    pattern: new RegExp("\\p{Extended_Pictographic}", "u"),
-    reason: "Keep emoji out of claims, clues and explanations."
-  }
-];
+var EMOJI = new RegExp("\\p{Extended_Pictographic}", "u");
+function visibleText(round) {
+  const slotText = round.slots.flatMap((slot) => [
+    slot.prompt,
+    ...slot.options.flatMap((o) => [o.text, o.clue, o.explain, o.sentence ?? ""])
+  ]);
+  const fields = [
+    round.topic,
+    round.headline,
+    round.intro,
+    round.friend,
+    round.friendMessage,
+    round.lesson,
+    ...slotText
+  ];
+  return { fields, slotText };
+}
 function checkSharedRound(raw) {
   try {
     if ((JSON.stringify(raw)?.length ?? 0) > MAX_ROUND_CHARS)
@@ -173,19 +377,18 @@ function checkSharedRound(raw) {
     const parsed = roundSchema.safeParse(raw);
     if (!parsed.success) return { error: friendlyIssue(parsed.error.issues[0]) };
     const round = parsed.data;
-    if (stringsIn(round).some((text3) => text3.length > MAX_FIELD_CHARS))
+    if (stringsIn(round).some((text2) => text2.length > MAX_FIELD_CHARS))
       return { error: `Keep each box under ${MAX_FIELD_CHARS} characters.` };
+    const { fields, slotText } = visibleText(round);
+    if (fields.some(isUnkind)) return { error: UNKIND_MESSAGE };
     const banned = bannedWordsIn(round);
     if (banned.length > 0) return { error: `Please use kinder words than: ${banned.join(", ")}.` };
-    const strings = round.slots.flatMap((s) => [
-      s.prompt,
-      ...s.options.flatMap((o) => [o.text, o.clue, o.explain, o.sentence ?? ""])
-    ]);
-    const text2 = [round.topic, round.headline, round.intro, round.lesson, ...strings].join("\n");
-    for (const rule of PERSONAL_INFO) {
-      const target = rule.reason.startsWith("Keep emoji") ? strings.join("\n") : text2;
-      if (rule.pattern.test(target)) return { error: rule.reason };
+    for (const field of fields) {
+      const problem = contactProblem(field);
+      if (problem) return { error: problem };
     }
+    if (slotText.some((text2) => EMOJI.test(text2)))
+      return { error: "Keep emoji out of claims, clues and explanations." };
     const slots = round.slots.map((slot) => ({
       ...slot,
       options: slot.options.map((option) => ({ ...option, source: void 0 }))
@@ -268,7 +471,7 @@ var sleep_default = {
           likelihood: 48,
           kind: "fabricated",
           clue: "No trusted source gives this exact rule.",
-          explain: "Very exact and very sure of itself, but nothing backs it up.",
+          explain: "Very exact and very sure of itself, but there is no proof.",
           sentence: "Teenagers need exactly 7.5 hours of sleep a night, never more."
         },
         {

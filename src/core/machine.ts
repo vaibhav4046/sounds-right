@@ -61,6 +61,7 @@ function start(
 
 export function reduce(state: GameState, action: Action, rounds: readonly Round[]): GameState {
   if (action.type === 'RESTART') return initialState;
+  if (action.type === 'RESUME') return state.phase === 'title' ? action.state : state;
   if (action.type === 'START') return start(state, action, rounds);
 
   const round = currentRound(state, rounds);

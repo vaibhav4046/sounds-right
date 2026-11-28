@@ -1,4 +1,5 @@
 import { articleFromPicks } from '../../../core/article';
+import { MIN_CHECKS_TO_SHARE } from '../../../core/scoring';
 import type { Outcome, Round, RoundResult } from '../../../core/types';
 import { STAMP_LABEL, StarRow } from '../widgets';
 
@@ -32,10 +33,45 @@ function SourceLink({ url }: { url?: string }) {
   );
 }
 
+/** Heading and voice line for a result; the voice is skipped when the words had to change. */
+export function revealCopy(result: RoundResult): { title: string; body: string; voice: string } {
+  if (result.checkedSlotIds.length === 0)
+    return {
+      title: 'Decided without checking',
+      body: 'Next time, check a number, a name or a quote before you choose.',
+      voice: '',
+    };
+  if (result.outcome === 'asked' && !result.rules.safe)
+    return {
+      title: 'You asked',
+      body: 'Asking is never wrong. But one of your checks had already found something made up, and that is enough to hold it back.',
+      voice: '',
+    };
+  if (result.outcome === 'fine' && result.checkedSlotIds.length < MIN_CHECKS_TO_SHARE)
+    return {
+      title: 'Nothing made up this time',
+      body: 'Posting turned out fine, but one check is not enough to be sure. Two true checks first is the safe habit.',
+      voice: '',
+    };
+  return { ...OUTCOME_COPY[result.outcome], voice: `outcome-${result.outcome}` };
+}
+
 const RULES = [
-  { key: 'safe', label: 'Your call matched what you found' },
-  { key: 'specifics', label: 'Checked a number, name or quote first' },
-  { key: 'thorough', label: 'Nothing made-up left unchecked' },
+  {
+    key: 'safe',
+    earned: 'Your call matched what you found',
+    next: 'Hold it if a check finds something made up. Post after two true checks. Otherwise, ask.',
+  },
+  {
+    key: 'specifics',
+    earned: 'You checked a number, name or quote first',
+    next: 'Check a number, name or quote first. That is where AI slips most.',
+  },
+  {
+    key: 'thorough',
+    earned: 'Nothing made up got past you',
+    next: 'Something made up was not checked. Try the most exact-sounding claims.',
+  },
 ] as const;
 
 interface RevealScreenProps {
@@ -48,13 +84,8 @@ interface RevealScreenProps {
 
 export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScreenProps) {
   const article = articleFromPicks(round, picks);
-  const copy =
-    result.checkedSlotIds.length === 0
-      ? {
-          title: 'Decided without checking',
-          body: 'Next time, check a number, a name or a quote before you choose.',
-        }
-      : OUTCOME_COPY[result.outcome];
+  const copy = revealCopy(result);
+  const toLearn = RULES.filter((rule) => !result.rules[rule.key]);
   const optionFor = (slotId: string, optionId: string) =>
     round.slots.find((s) => s.id === slotId)?.options.find((o) => o.id === optionId);
 
@@ -92,17 +123,37 @@ export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScr
 
       <div className="score panel">
         <StarRow stars={result.stars} size={5} />
+        <p className="sr-only">{result.stars} of 3 stars.</p>
         <ul className="rules">
-          {RULES.map((rule) => (
-            <li key={rule.key} className={result.rules[rule.key] ? 'rule rule--on' : 'rule'}>
-              <span aria-hidden="true">{result.rules[rule.key] ? '★' : '☆'}</span>
-              {rule.label}
-              <span className="sr-only">
-                {result.rules[rule.key] ? ': earned' : ': not this time'}
-              </span>
+          {RULES.filter((rule) => result.rules[rule.key]).map((rule) => (
+            <li key={rule.key} className="rule rule--on">
+              <span aria-hidden="true">★</span>
+              {rule.earned}
             </li>
           ))}
         </ul>
+        {toLearn.length > 0 && (
+          <>
+            <p className="rules__next-title pixel">
+              {toLearn.length === 1 ? 'Your next star:' : 'Your next stars:'}
+            </p>
+            <ul className="rules">
+              {toLearn.map((rule) => (
+                <li key={rule.key} className="rule rule--tip">
+                  <span aria-hidden="true">→</span>
+                  {rule.next}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {result.hedgedCount > 0 && (
+          <p className="honest-note">
+            You let Pip say “not sure”{' '}
+            {result.hedgedCount === 1 ? 'once' : `${result.hedgedCount} times`}. That is the honest
+            choice: real AI should admit doubt more often.
+          </p>
+        )}
         <p className="lesson">{round.lesson}</p>
       </div>
 

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { countFabricated } from '../../core/article';
 import { dailyRoundIndex, dayKey } from '../../core/daily';
 import { currentRound, initialState, reduce } from '../../core/machine';
-import { recordSession, type BadgeId, type Progress } from '../../core/rewards';
+import { finishStory, recordRound, type BadgeId, type Progress } from '../../core/rewards';
+import { packRun, unpackRun } from '../../core/run';
 import { newlyUnlocked, type AvatarItem } from '../../core/avatar';
 import { outcomeFor, verdictForKind } from '../../core/scoring';
 import { shuffleOptions } from '../../core/shuffle';
@@ -42,6 +43,7 @@ interface GameProps {
 }
 
 const DAILY_KEY = 'sr:daily';
+const RUN_KEY = 'sr:run';
 
 export function Game({
   onLocker,
@@ -73,8 +75,10 @@ export function Game({
   const [newBadges, setNewBadges] = useState<BadgeId[]>([]);
   const [unlocked, setUnlocked] = useState<AvatarItem[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
-  const recordedRef = useRef(false);
+  const recordedRef = useRef(0);
+  const endedRef = useRef(false);
   const startedRef = useRef(false);
+  const [saved, setSaved] = useState(() => unpackRun(readStore(RUN_KEY), rounds));
 
   const round = currentRound(state, playRounds);
   const dailyIndex = dailyRoundIndex(today, rounds.length);
@@ -91,12 +95,27 @@ export function Game({
       plays: session.plays,
       now: Date.now(),
     });
-    recordedRef.current = false;
+    recordedRef.current = 0;
+    endedRef.current = false;
+    if (mode === 'story') {
+      writeStore(RUN_KEY, null);
+      setSaved(null);
+    }
     setNewBadges([]);
     setUnlocked([]);
     setSession((current) => ({ seed, plays: current.plays + 1, classCode }));
     dispatch({ type: 'RESTART' });
     dispatch({ type: 'START', mode, order });
+  };
+
+  const resume = () => {
+    if (!saved) return;
+    recordedRef.current = saved.recorded;
+    endedRef.current = false;
+    setNewBadges([]);
+    setUnlocked([]);
+    setSession({ seed: saved.seed, plays: saved.plays, classCode: saved.classCode });
+    dispatch({ type: 'RESUME', state: saved.state });
   };
 
   useEffect(() => {
@@ -121,28 +140,59 @@ export function Game({
 
   useEffect(() => stopLine, []);
 
+  // Save each round the moment it is scored, so Back or a refresh never loses it.
   useEffect(() => {
-    if (state.phase !== 'end' || recordedRef.current) return;
-    recordedRef.current = true;
-    const isFullStory = state.mode === 'story' && state.results.length === state.order.length;
-    const recorded = recordSession(progress, state.results, today, isFullStory);
+    if (state.results.length <= recordedRef.current) return;
+    let next = progress;
+    const badges: BadgeId[] = [];
+    for (const r of state.results.slice(recordedRef.current)) {
+      const key = state.mode === 'daily' ? `daily:${today}` : r.roundId;
+      const step = recordRound(next, r, key, today);
+      next = step.progress;
+      badges.push(...step.newBadges);
+    }
+    recordedRef.current = state.results.length;
     if (state.mode === 'daily') writeStore(DAILY_KEY, today);
-    saveProgress(recorded.progress);
-    onProgress(recorded.progress);
-    const freshUnlocks = newlyUnlocked(progress, recorded.progress);
-    setNewBadges(recorded.newBadges);
-    setUnlocked(freshUnlocks);
-    if (recorded.newBadges.length > 0) playSfx('badge');
-    else if (freshUnlocks.length > 0) playSfx('unlock');
+    saveProgress(next);
+    onProgress(next);
+    const freshUnlocks = newlyUnlocked(progress, next);
+    setNewBadges((current) => [...current, ...badges]);
+    setUnlocked((current) => [...current, ...freshUnlocks]);
+  }, [state.results, state.mode, progress, today, onProgress]);
+
+  // Keep a story in progress so the menu can offer to carry on.
+  useEffect(() => {
+    if (rounds.some((r) => r.id.startsWith('shared-'))) return;
+    const run = packRun(state, rounds, session, recordedRef.current);
+    if (run) writeStore(RUN_KEY, run);
+  }, [state, rounds, session]);
+
+  useEffect(() => {
+    if (state.phase !== 'end' || endedRef.current) return;
+    endedRef.current = true;
+    if (state.mode === 'story') {
+      writeStore(RUN_KEY, null);
+      setSaved(null);
+    }
+    const isFullStory = state.mode === 'story' && state.results.length === state.order.length;
+    const done = finishStory(progress, state.results, isFullStory);
+    if (done.newBadges.length > 0) {
+      saveProgress(done.progress);
+      onProgress(done.progress);
+    }
+    const allBadges = [...newBadges, ...done.newBadges];
+    setNewBadges(allBadges);
+    if (allBadges.length > 0) playSfx('badge');
+    else if (unlocked.length > 0) playSfx('unlock');
   }, [
     state.phase,
     state.mode,
     state.results,
     state.order.length,
-    rounds.length,
     progress,
-    today,
     onProgress,
+    newBadges,
+    unlocked,
   ]);
 
   const check = (slotId: string) => {
@@ -255,6 +305,12 @@ export function Game({
               storyLength={Math.min(STORY_ROUNDS, rounds.length)}
               dailyTopic={rounds[dailyIndex]?.topic ?? ''}
               isDailyDone={readStore(DAILY_KEY) === today}
+              resumeLabel={
+                saved
+                  ? `${saved.classCode ? `Class ${saved.classCode} · ` : ''}Round ${saved.state.roundIndex + 1} of ${saved.state.order.length}`
+                  : null
+              }
+              onResume={resume}
               onStart={(mode, code) => start(mode, code ?? null)}
               onLocker={onLocker}
             />

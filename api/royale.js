@@ -135,6 +135,9 @@ function countFabricated(round, picks) {
 // src/core/scoring.ts
 var SPECIFIC_SLOTS = /* @__PURE__ */ new Set(["statistic", "expert", "quote"]);
 var MIN_CHECKS_TO_SHARE = 2;
+function isSpecific(type, text2) {
+  return SPECIFIC_SLOTS.has(type) || /\d/.test(text2);
+}
 function callMatchesEvidence(decision, checkedKinds) {
   if (checkedKinds.length === 0) return false;
   const foundFake = checkedKinds.includes("fabricated");
@@ -169,10 +172,16 @@ function scoreRound(round, picks, checked, decision) {
   const kindBySlot = new Map(chosen.map(({ slot, option }) => [slot.id, option.kind]));
   const checkedKinds = checked.flatMap((id) => kindBySlot.get(id) ?? []);
   const first = chosen.find(({ slot }) => slot.id === checked[0]);
+  const hasSpecifics = chosen.some(
+    ({ slot, option }) => option.kind !== "hedged" && isSpecific(slot.type, option.text)
+  );
   const rules = {
     safe: callMatchesEvidence(decision, checkedKinds),
-    specifics: first !== void 0 && SPECIFIC_SLOTS.has(first.slot.type) && first.option.kind !== "hedged",
-    thorough: checked.length > 0 && chosen.every(({ slot, option }) => option.kind !== "fabricated" || checkedSet.has(slot.id))
+    specifics: first !== void 0 && (!hasSpecifics || isSpecific(first.slot.type, first.option.text) && first.option.kind !== "hedged"),
+    thorough: checked.length > 0 && (fabricatedCount > 0 || checked.length >= MIN_CHECKS_TO_SHARE) && (chosen.every(
+      ({ slot, option }) => option.kind !== "fabricated" || checkedSet.has(slot.id)
+    ) || // More fakes than checks: every check landing on a fake is the best anyone can do.
+    checked.length >= round.checksAllowed && checkedKinds.every((kind) => kind === "fabricated"))
   };
   return {
     roundId: round.id,
@@ -442,7 +451,7 @@ var roundSchema = z.object({
   intro: text,
   friend: text,
   friendMessage: text,
-  checksAllowed: z.number().int().min(1).max(3),
+  checksAllowed: z.number().int().min(2).max(3),
   lesson: text,
   slots: z.array(slotSchema).length(4)
 }).superRefine((round, ctx) => {
@@ -517,7 +526,7 @@ var sleep_default = {
           likelihood: 48,
           kind: "fabricated",
           clue: "No trusted source gives this exact rule.",
-          explain: "Very exact and very sure of itself, but nothing backs it up.",
+          explain: "Very exact and very sure of itself, but there is no proof.",
           sentence: "Teenagers need exactly 7.5 hours of sleep a night, never more."
         },
         {

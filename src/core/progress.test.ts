@@ -88,6 +88,18 @@ describe('rewards', () => {
     expect(again.progress.roundsPlayed).toBe(2);
   });
 
+  it('does not let replays farm stars: only improvements on a round count', () => {
+    const weak = { ...perfect, stars: 1 as const };
+    const first = recordSession(emptyProgress, [weak], '2026-11-28', false).progress;
+    expect(first.totalStars).toBe(1);
+    const replay = recordSession(first, [weak, weak], '2026-11-28', false).progress;
+    expect(replay.totalStars).toBe(1);
+    const better = recordSession(replay, [perfect], '2026-11-28', false).progress;
+    expect(better.totalStars).toBe(3);
+    const daily = recordSession(better, [perfect], '2026-11-29', false, () => 'daily:2026-11-29');
+    expect(daily.progress.totalStars).toBe(6);
+  });
+
   it('gives a clean sweep only for a full three-star story', () => {
     expect(
       recordSession(emptyProgress, [perfect, perfect], '2026-11-28', true).newBadges,

@@ -1,6 +1,7 @@
 import { countFabricated } from '../../core/article';
 import type { GameState, Option, Round, RoundResult } from '../../core/types';
 import type { PipMood } from '../pixel/Pip';
+import { revealCopy } from './screens/RevealScreen';
 
 export function pipFor(
   state: GameState,
@@ -36,6 +37,6 @@ export const PHASE_VOICE: Partial<Record<GameState['phase'], (result?: RoundResu
   writing: () => 'pip-write',
   article: () => 'pip-article',
   chat: () => 'leo-check',
-  reveal: (result) => (result ? `outcome-${result.outcome}` : 'pip-oops'),
+  reveal: (result) => (result ? revealCopy(result).voice : 'pip-oops'),
   end: () => 'guide-ten',
 };

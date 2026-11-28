@@ -36,6 +36,14 @@ export function parseProgress(stored: unknown): Progress {
     totalStars: count(raw.totalStars),
     roundsPlayed: count(raw.roundsPlayed),
     badges: [...new Set(badges)],
+    best:
+      typeof raw.best === 'object' && raw.best !== null
+        ? Object.fromEntries(
+            Object.entries(raw.best as Record<string, unknown>)
+              .filter(([, stars]) => typeof stars === 'number' && stars >= 0 && stars <= 3)
+              .map(([key, stars]) => [key, Math.floor(stars as number)]),
+          )
+        : {},
   };
 }
 
