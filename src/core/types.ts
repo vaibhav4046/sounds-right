@@ -14,6 +14,7 @@ export interface Option {
   clue: string;
   explain: string;
   sentence?: string;
+  source?: string;
 }
 
 export interface Slot {

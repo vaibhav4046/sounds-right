@@ -26,8 +26,9 @@
           "text": "months",
           "likelihood": 48,
           "kind": "grounded",
-          "clue": "Experiments show goldfish can remember things for months.",
-          "explain": "True. Goldfish remember much longer than the old saying claims."
+          "clue": "Experiments show goldfish can remember things for at least three months.",
+          "explain": "True. Goldfish remember much longer than the old saying claims.",
+          "source": "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           "id": "s1c",
@@ -50,7 +51,8 @@
           "likelihood": 79,
           "kind": "grounded",
           "clue": "Real experiments trained goldfish to push a lever to get food.",
-          "explain": "True. Scientists have taught goldfish to do this in real tests."
+          "explain": "True. Scientists have taught goldfish to do this in real tests.",
+          "source": "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           "id": "s2b",
@@ -88,8 +90,9 @@
           "text": "Scientists who study fish",
           "likelihood": 41,
           "kind": "grounded",
-          "clue": "Many fish scientists have trained goldfish in experiments.",
-          "explain": "True. Training goldfish is a common kind of experiment."
+          "clue": "Fish scientists, for example at Plymouth University, have trained goldfish in experiments.",
+          "explain": "True. Training goldfish is a common kind of experiment.",
+          "source": "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           "id": "s3c",

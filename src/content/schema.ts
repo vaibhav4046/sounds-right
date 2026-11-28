@@ -15,6 +15,11 @@ const optionSchema = z.object({
   sentence: text
     .refine((value) => !value.includes('___'), 'A full sentence has no blank')
     .optional(),
+  source: z
+    .string()
+    .url()
+    .refine((value) => value.startsWith('https://'), 'Sources must be https links')
+    .optional(),
 });
 
 const slotSchema = z
