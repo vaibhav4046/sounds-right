@@ -75,13 +75,17 @@ export function scoreRound(
   const kindBySlot = new Map(chosen.map(({ slot, option }) => [slot.id, option.kind]));
   const checkedKinds = checked.flatMap((id) => kindBySlot.get(id) ?? []);
   const first = chosen.find(({ slot }) => slot.id === checked[0]);
+  // An honest "not sure" article may have no number, name or quote left to check first.
+  const hasSpecifics = chosen.some(
+    ({ slot, option }) => option.kind !== 'hedged' && isSpecific(slot.type, option.text),
+  );
 
   const rules: StarRules = {
     safe: callMatchesEvidence(decision, checkedKinds),
     specifics:
       first !== undefined &&
-      isSpecific(first.slot.type, first.option.text) &&
-      first.option.kind !== 'hedged',
+      (!hasSpecifics ||
+        (isSpecific(first.slot.type, first.option.text) && first.option.kind !== 'hedged')),
     thorough:
       checked.length > 0 &&
       (fabricatedCount > 0 || checked.length >= MIN_CHECKS_TO_SHARE) &&

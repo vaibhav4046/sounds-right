@@ -90,8 +90,9 @@ describe('scoreRound stars', () => {
       'hold',
       3,
     ],
-    ['all hedged, one vague check, shared', all('hedged'), ['s2'], 'share', 0],
-    ['all hedged, one vague check, asked', all('hedged'), ['s2'], 'ask', 1],
+    ['all hedged, one check, shared too soon', all('hedged'), ['s2'], 'share', 1],
+    ['honest all-hedged article, one check, asked', all('hedged'), ['s2'], 'ask', 2],
+    ['honest all-hedged article, two checks, asked: full marks', all('hedged'), ['s2', 's3'], 'ask', 3],
     ['all true, claim checked, held', all('grounded'), ['s1'], 'hold', 0],
     ['all true, one check, shared too soon', all('grounded'), ['s1'], 'share', 0],
     ['all true, one check, asked', all('grounded'), ['s1'], 'ask', 1],
@@ -141,7 +142,9 @@ describe('scoreRound stars', () => {
   it('records which star rules were met', () => {
     const result = scoreRound(round, picksOf(all('fabricated')), ['s2', 's3', 's4'], 'hold');
     expect(result.rules).toEqual({ safe: true, specifics: true, thorough: true });
-    expect(scoreRound(round, picksOf(all('hedged')), ['s2'], 'ask').rules.specifics).toBe(false);
+    const hedgeFirst = picksOf(['hedged', 'hedged', 'hedged', 'grounded']);
+    expect(scoreRound(round, hedgeFirst, ['s2'], 'ask').rules.specifics).toBe(false);
+    expect(scoreRound(round, hedgeFirst, ['s4'], 'ask').rules.specifics).toBe(true);
     expect(result.outcome).toBe('caught');
     expect(result.fabricatedCount).toBe(4);
   });

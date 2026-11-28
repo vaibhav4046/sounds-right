@@ -57,7 +57,7 @@ var roundSchema = z.object({
   intro: text,
   friend: text,
   friendMessage: text,
-  checksAllowed: z.number().int().min(1).max(3),
+  checksAllowed: z.number().int().min(2).max(3),
   lesson: text,
   slots: z.array(slotSchema).length(4)
 }).superRefine((round, ctx) => {

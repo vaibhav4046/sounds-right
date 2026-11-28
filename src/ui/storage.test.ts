@@ -29,6 +29,14 @@ describe('parseProgress keeps bad saves from breaking the game', () => {
       totalStars: 9,
       roundsPlayed: 3,
       badges: ['good-catch'],
+      best: {},
+    });
+  });
+
+  it('keeps only sane best-star records', () => {
+    expect(parseProgress({ best: { r1: 3, r2: 7, r3: 'x', r4: 1.5 } }).best).toEqual({
+      r1: 3,
+      r4: 1,
     });
   });
 });
