@@ -18,7 +18,21 @@ const VERDICTS: Record<OptionKind, Verdict> = {
 };
 
 const SPECIFIC_SLOTS: ReadonlySet<SlotType> = new Set(['statistic', 'expert', 'quote']);
-const SAFE_OUTCOMES: ReadonlySet<Outcome> = new Set(['fine', 'caught', 'asked']);
+
+export const MIN_CHECKS_TO_SHARE = 2;
+
+export function callMatchesEvidence(
+  decision: Decision,
+  checkedKinds: readonly OptionKind[],
+): boolean {
+  if (checkedKinds.length === 0) return false;
+  const foundFake = checkedKinds.includes('fabricated');
+  const allFound = checkedKinds.every((kind) => kind === 'grounded');
+  const enoughToShare = allFound && checkedKinds.length >= MIN_CHECKS_TO_SHARE;
+  if (decision === 'hold') return foundFake;
+  if (decision === 'share') return enoughToShare;
+  return !foundFake && !enoughToShare;
+}
 
 export function verdictForKind(kind: OptionKind): Verdict {
   return VERDICTS[kind];
@@ -48,11 +62,14 @@ export function scoreRound(
   const fabricatedCount = countFabricated(round, picks);
   const outcome = outcomeFor(decision, fabricatedCount);
   const checkedSet = new Set(checked);
-  const firstType = round.slots.find((slot) => slot.id === checked[0])?.type;
+  const kindBySlot = new Map(chosen.map(({ slot, option }) => [slot.id, option.kind]));
+  const checkedKinds = checked.flatMap((id) => kindBySlot.get(id) ?? []);
+  const first = chosen.find(({ slot }) => slot.id === checked[0]);
 
   const rules: StarRules = {
-    safe: SAFE_OUTCOMES.has(outcome),
-    specifics: firstType !== undefined && SPECIFIC_SLOTS.has(firstType),
+    safe: callMatchesEvidence(decision, checkedKinds),
+    specifics:
+      first !== undefined && SPECIFIC_SLOTS.has(first.slot.type) && first.option.kind !== 'hedged',
     thorough:
       checked.length > 0 &&
       chosen.every(({ slot, option }) => option.kind !== 'fabricated' || checkedSet.has(slot.id)),

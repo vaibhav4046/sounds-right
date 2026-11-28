@@ -74,7 +74,7 @@ describe('articleFromPicks', () => {
 describe('scoreRound stars', () => {
   const cases: [string, OptionKind[], string[], Decision, number][] = [
     ['all made up, no checks, shared', all('fabricated'), [], 'share', 0],
-    ['all made up, no checks, asked', all('fabricated'), [], 'ask', 1],
+    ['all made up, no checks, asked: no evidence, no star', all('fabricated'), [], 'ask', 0],
     ['all made up, specifics checked, held', all('fabricated'), ['s2', 's3', 's4'], 'hold', 2],
     [
       'three made up and a hedge, specifics checked, held',
@@ -83,10 +83,13 @@ describe('scoreRound stars', () => {
       'hold',
       3,
     ],
-    ['all hedged, one specific check, shared', all('hedged'), ['s2'], 'share', 3],
+    ['all hedged, one vague check, shared', all('hedged'), ['s2'], 'share', 1],
+    ['all hedged, one vague check, asked', all('hedged'), ['s2'], 'ask', 2],
     ['all true, claim checked, held', all('grounded'), ['s1'], 'hold', 1],
-    ['all true, claim checked, shared', all('grounded'), ['s1'], 'share', 2],
-    ['all true, no checks, shared', all('grounded'), [], 'share', 1],
+    ['all true, one check, shared too soon', all('grounded'), ['s1'], 'share', 1],
+    ['all true, one check, asked', all('grounded'), ['s1'], 'ask', 2],
+    ['all true, two specifics checked, shared', all('grounded'), ['s2', 's3'], 'share', 3],
+    ['all true, no checks, shared', all('grounded'), [], 'share', 0],
     [
       'one fake left unchecked, held, expert first',
       ['fabricated', 'grounded', 'fabricated', 'grounded'],
@@ -102,13 +105,20 @@ describe('scoreRound stars', () => {
       1,
     ],
     [
-      'every fake checked but shared anyway',
+      'fake found but shared anyway',
       ['fabricated', 'grounded', 'grounded', 'grounded'],
       ['s2', 's1'],
       'share',
       2,
     ],
-    ['asked after checking a quote first', all('fabricated'), ['s4'], 'ask', 2],
+    ['fake found, then asked instead of holding', all('fabricated'), ['s4'], 'ask', 1],
+    [
+      'loophole: checked only the true number, shared',
+      ['fabricated', 'grounded', 'fabricated', 'fabricated'],
+      ['s2'],
+      'share',
+      1,
+    ],
   ];
 
   it.each(cases)('%s', (_, kinds, checked, decision, expected) => {
@@ -118,6 +128,7 @@ describe('scoreRound stars', () => {
   it('records which star rules were met', () => {
     const result = scoreRound(round, picksOf(all('fabricated')), ['s2', 's3', 's4'], 'hold');
     expect(result.rules).toEqual({ safe: true, specifics: true, thorough: false });
+    expect(scoreRound(round, picksOf(all('hedged')), ['s2'], 'ask').rules.specifics).toBe(false);
     expect(result.outcome).toBe('caught');
     expect(result.fabricatedCount).toBe(4);
   });
