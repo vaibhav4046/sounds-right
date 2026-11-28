@@ -1,0 +1,136 @@
+{
+  "id": "sleep",
+  "topic": "Do teenagers need more sleep?",
+  "headline": "Scientists finally explain teen sleep",
+  "intro": "Leo needs facts about sleep for his science project. He asks Pip to write them.",
+  "friend": "Mia",
+  "friendMessage": "omg this explains EVERYTHING 😴 send it to the group",
+  "checksAllowed": 3,
+  "lesson": "Exact numbers, names and quotes are where AI most often makes things up.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "Teenagers need about ___ of sleep a night.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "8 to 10 hours",
+          "likelihood": 72,
+          "kind": "grounded",
+          "clue": "Health services and sleep doctors both say 8 to 10 hours for teens.",
+          "explain": "True, and easy to find on trusted health sites."
+        },
+        {
+          "id": "s1b",
+          "text": "exactly 7.5 hours, never more",
+          "likelihood": 48,
+          "kind": "fabricated",
+          "clue": "No trusted source gives this exact rule.",
+          "explain": "Very exact and very sure of itself, but nothing backs it up."
+        },
+        {
+          "id": "s1c",
+          "text": "an amount I can't be sure of",
+          "likelihood": 14,
+          "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "A study of ___ found most teens slept better.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "14,326 pupils (87% improved)",
+          "likelihood": 86,
+          "kind": "fabricated",
+          "clue": "No study with these numbers turns up anywhere.",
+          "explain": "Super-exact numbers feel real. Pip invented them."
+        },
+        {
+          "id": "s2b",
+          "text": "schools that started later",
+          "likelihood": 41,
+          "kind": "grounded",
+          "clue": "Real studies of later school start times show teens sleeping more.",
+          "explain": "True. Researchers have studied later start times in real schools."
+        },
+        {
+          "id": "s2c",
+          "text": "some people, but I lack numbers",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ says phones keep teens awake.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "Dr Helen Marsh of Brightwater University",
+          "likelihood": 81,
+          "kind": "fabricated",
+          "clue": "No expert or university with this name can be found.",
+          "explain": "A name plus a university sounds official. Neither exists."
+        },
+        {
+          "id": "s3b",
+          "text": "Sleep researchers",
+          "likelihood": 44,
+          "kind": "grounded",
+          "clue": "Many sleep researchers link late screen use with less sleep.",
+          "explain": "True. This is a common finding, though not a magic rule."
+        },
+        {
+          "id": "s3c",
+          "text": "Someone, maybe",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One expert said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Sleep is the new homework.",
+          "likelihood": 77,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Catchy quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "A regular bedtime really helps.",
+          "likelihood": 52,
+          "kind": "fabricated",
+          "clue": "The advice is common, but no one ever said these words.",
+          "explain": "Sensible advice, but the quote itself was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote anyone for this.",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest."
+        }
+      ]
+    }
+  ]
+}
