@@ -40,8 +40,7 @@ export async function isRoomCode(code: string, waitMs = 2500): Promise<boolean> 
     const response = await fetch(`/api/royale?code=${encodeURIComponent(code)}`, {
       signal: controller.signal,
     });
-    const json = (await response.json().catch(() => ({}))) as { room?: { code?: unknown } };
-    return response.ok && json.room?.code === code;
+    return response.ok || response.status === 403;
   } catch {
     return false;
   } finally {
