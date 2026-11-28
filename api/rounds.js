@@ -80,9 +80,11 @@ var roundSchema = z.object({
     });
   }
 });
+var FORMS = "(?:s|es|ed|er|ers|est|ing|ure|ures|ly)?";
+var BANNED_PATTERNS = BANNED.map((word) => [word, new RegExp(`\\b${word}${FORMS}\\b`)]);
 function bannedWordsIn(value) {
   const strings = JSON.stringify(value).toLowerCase();
-  return BANNED.filter((word) => new RegExp(`\\b${word}`).test(strings));
+  return BANNED_PATTERNS.filter(([, pattern]) => pattern.test(strings)).map(([word]) => word);
 }
 function parseRound(raw, source) {
   const result = roundSchema.safeParse(raw);
