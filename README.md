@@ -54,10 +54,10 @@ The landing page has a 60-second interactive tutorial that walks through all of 
 
 | Mode | What it is |
 |---|---|
-| **Story** | 6 rounds: sleep, AI chatbots, goldfish memory, the Great Wall, octopuses, lightning |
+| **Story** | 4 rounds per play from a library of 14: sleep, AI chatbots, goldfish, the Great Wall, octopuses, lightning, the Titanic, Harry Potter, Minecraft, the 100 m record, the first YouTube video, sharks and trees, Venus, bulls and red. Replays bring fresh rounds |
 | **Daily round** | A new round every day, the same for the whole class. Streaks and a flame counter |
 | **Class code** | A teacher makes a code. Everyone who types it plays the same rounds in the same order, with a live room leaderboard |
-| **Online: AI vs Humans** | Host a room, players join by QR code or room code on any phone or laptop. About a third become **AIs** and write a convincing article. The rest are **Humans** who check one AI's article and decide. Roles swap every round, so everyone plays both sides. Live leaderboard and a podium with crowns. Nobody is knocked out |
+| **Online: AI vs Humans** | Host a room, players join by QR code or room code on any phone or laptop. About a third become **AIs** and write a convincing article. The rest are **Humans** who check one AI's article and decide. Roles swap every round, so everyone plays both sides. Live leaderboard and a podium with crowns. Nobody is knocked out. The host can add labelled practice bots to demo or play alone |
 | **Round Maker** | Write your own round on anything (games, sport, music, animals), see a live preview, and share it by code or QR. A pop-culture example ("Is Minecraft good for your brain?") is built in |
 
 ## Rewards
@@ -70,6 +70,10 @@ Stars, 9 badges, 5 ranks from Rookie checker to Truth keeper, confetti on a perf
 - **Chiptune sound effects** made in code with the Web Audio API. One button mutes voices and sounds together.
 - **Read aloud** on every screen uses the best voice on the device, one sentence at a time.
 
+## Facts and sources
+
+Every true claim links to a source (CDC, NIH, NASA, NOAA, Smithsonian, Guinness World Records, World Athletics, Britannica and others), shown on the reveal as "Check it yourself". A test fails if any true claim has no source. Made-up claims use invented names only and never put words in a real person's or brand's mouth.
+
 ## Accessibility
 
 Keyboard-only play, read aloud, easy-read mode, 3 text sizes, less-movement mode, no timers, no fail screen, colour never the only signal, focus moves to each new screen, Atkinson Hyperlegible body font. Automated axe scans run in the browser tests.
@@ -79,6 +83,10 @@ Keyboard-only play, read aloud, easy-read mode, 3 text sizes, less-movement mode
 - Solo and class modes send nothing anywhere. Only preferences and progress are saved, in the browser, and checked field by field on load.
 - **Online rooms** store random nicknames (made by the server, never typed), Pip looks and scores in a Postgres database. Rooms are deleted after 6 hours. Player tokens are stored only as hashes.
 - **Shared rounds** pass the same schema and kind-words checks as our own rounds, and block links, emails, phone numbers and emoji. They are shared by code only. There is no public list, so nothing a pupil makes is shown to strangers.
+
+## Demo safety
+
+The game works offline after the first visit (a small service worker caches it). Online mode wakes the database early and retries. Practice bots let one person demo AI vs Humans. See `DEMO.md` for the checklist and `docs/CODE_TOUR.md` for a plain-English tour of the code.
 
 ## Run it locally
 
@@ -150,7 +158,7 @@ Pip, the town and all sprites are original and drawn in code for this project. C
 ## Limitations and next steps
 
 - Pip's likelihood bars are a simplified picture of how AI picks words. Real models are more complex, and some can search the web. That is why the habit we teach is *check*, not *never trust*.
-- We have not tested with pupils yet. Next: test with 12 to 15 year olds, including pupils with SEND.
+- We have not tested with real pupils yet. We ran simulated persona walkthroughs with an AI agent (`docs/PLAYTEST_SIMULATED.md`) and fixed what they found, but that is not a substitute. Next: test with 12 to 15 year olds, including pupils with SEND, and measure whether they check before sharing a week later.
 - Online rooms poll every 1.5 seconds. WebSockets would feel snappier for very large rooms.
 - A moderated public library for pupil-made rounds, with teacher approval, is the safe next step before showing shared rounds to anyone without a code.
 
