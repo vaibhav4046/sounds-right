@@ -27,6 +27,28 @@ async function fetchWithRetry(url: string, init: RequestInit, retries: number): 
   }
 }
 
+/**
+ * True when `code` is an open AI vs Humans room. Room codes look just like class and shared-round
+ * codes, so the other code boxes ask before treating one as theirs. Any doubt (offline, slow
+ * server, error) answers false, so Class mode still works without internet.
+ */
+export async function isRoomCode(code: string, waitMs = 2500): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), waitMs);
+  try {
+    const response = await fetch(`/api/royale?code=${encodeURIComponent(code)}`, {
+      signal: controller.signal,
+    });
+    const json = (await response.json().catch(() => ({}))) as { room?: { code?: unknown } };
+    return response.ok && json.room?.code === code;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function warmUp() {
   void fetch('/api/royale?code=WAKE').catch(() => undefined);
 }

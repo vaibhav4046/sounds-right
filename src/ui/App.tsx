@@ -6,6 +6,7 @@ import type { Mode, Round } from '../core/types';
 import { usePrefs } from './a11y/prefs';
 import { Game } from './game/Game';
 import { Landing } from './landing/Landing';
+import { isRoomCode } from './royale/client';
 import { Royale } from './royale/Royale';
 import { RoundMaker } from './maker/RoundMaker';
 import { checkSharedRound } from '../content/share';
@@ -104,6 +105,11 @@ export function App() {
           error?: string;
         };
         const checked = checkSharedRound(json.round);
+        if (response.status === 404 && (await isRoomCode(code))) {
+          // An online room code typed into the round box: take them to the room instead.
+          window.location.hash = `royale/${code}`;
+          return;
+        }
         if (!response.ok || 'error' in checked) {
           setSharedError(typeof json.error === 'string' ? json.error : fallback);
           return;

@@ -362,3 +362,33 @@ test('mobile 375: no horizontal scroll on landing, #royale, lobby, #make', async
   expect(problems).toEqual([]);
   await Promise.all(ctxs.map((c) => c.close()));
 });
+
+test('royale: a room code typed in the Class or round box joins the room', async ({ browser }) => {
+  const host = await (await browser.newContext()).newPage();
+  await host.goto('/#royale');
+  await host.getByRole('button', { name: 'Create room' }).click();
+  const code = (await host.locator('.lobby__code').innerText()).trim();
+  const heading = host.locator('.lobby__players h2');
+
+  const viaClass = await (await browser.newContext()).newPage();
+  await viaClass.goto('/#play');
+  await viaClass.locator('#class-code').fill(code);
+  await viaClass.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(viaClass).toHaveURL(new RegExp(`#royale/${code}$`));
+  await expect(viaClass.getByText('Waiting for the host to start…')).toBeVisible();
+  await expect(heading).toHaveText(/2 players in the room/, { timeout: 8000 });
+
+  const viaRoundBox = await (await browser.newContext()).newPage();
+  await viaRoundBox.goto('/');
+  await viaRoundBox.locator('#round-code').fill(code.toLowerCase());
+  await viaRoundBox.locator('#round-code').press('Enter');
+  await expect(viaRoundBox).toHaveURL(new RegExp(`#royale/${code}$`));
+  await expect(heading).toHaveText(/3 players in the room/, { timeout: 8000 });
+
+  // a code that is not a room still plays as a class code
+  const solo = await (await browser.newContext()).newPage();
+  await solo.goto('/#play');
+  await solo.locator('#class-code').fill('ZZQQ7');
+  await solo.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(solo.getByRole('button', { name: 'Start writing' })).toBeVisible();
+});

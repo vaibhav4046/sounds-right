@@ -5,6 +5,7 @@ import { rankFor, type Progress } from '../../../core/rewards';
 import type { GameState, Mode, Round } from '../../../core/types';
 import { PixelSprite } from '../../pixel/PixelSprite';
 import { FLAME, STAR } from '../../pixel/sprites';
+import { isRoomCode } from '../../royale/client';
 import { ConvincingMeter } from '../widgets';
 import { convincingScore } from '../../../core/scoring';
 
@@ -20,13 +21,20 @@ interface ModeSelectProps {
 function ClassCard({ onJoin }: { onJoin: (code: string) => void }) {
   const [typed, setTyped] = useState('');
   const [made, setMade] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const code = normalizeCode(typed);
-  const join = (event: FormEvent) => {
+  const join = async (event: FormEvent) => {
     event.preventDefault();
-    if (code) onJoin(code);
+    if (!code || checking) return;
+    // A friend's online room code typed here would start a solo game the host never sees.
+    setChecking(true);
+    const isRoom = await isRoomCode(code);
+    setChecking(false);
+    if (isRoom) window.location.hash = `royale/${code}`;
+    else onJoin(code);
   };
   return (
-    <form className="mode-card mode-card--class" onSubmit={join}>
+    <form className="mode-card mode-card--class" onSubmit={(event) => void join(event)}>
       <span className="pixel mode-card__name">Class</span>
       <label htmlFor="class-code">Type your class code (everyone gets the same rounds)</label>
       <span className="class-row">
@@ -40,8 +48,8 @@ function ClassCard({ onJoin }: { onJoin: (code: string) => void }) {
           placeholder="ABC12"
           onChange={(event) => setTyped(event.target.value)}
         />
-        <button className="btn btn--ghost" type="submit" disabled={!code}>
-          Join
+        <button className="btn btn--ghost" type="submit" disabled={!code || checking}>
+          {checking ? 'Checking…' : 'Join'}
         </button>
       </span>
       <button
