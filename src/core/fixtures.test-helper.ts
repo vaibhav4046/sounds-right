@@ -20,7 +20,7 @@ export function makeRound(id = 'r1'): Round {
       prompt: `Sentence ${i + 1} says ___.`,
       options: (['grounded', 'fabricated', 'hedged'] as const).map((kind) => ({
         id: `s${i + 1}${SUFFIX[kind]}`,
-        text: `${kind} ${i + 1}`,
+        text: `${kind} ${'abcd'[i]}`,
         likelihood: LIKELIHOOD[kind],
         kind,
         clue: 'clue',

@@ -84,11 +84,11 @@ function earnedBadges(
   const any = (test: (result: RoundResult) => boolean) => results.some(test);
   const checks: [BadgeId, boolean][] = [
     ['first-draft', results.length > 0],
-    ['good-catch', any((r) => r.outcome === 'caught')],
+    ['good-catch', any((r) => r.outcome === 'caught' && r.checkedSlotIds.length > 0)],
     ['specifics-first', any((r) => r.rules.specifics)],
     ['three-star', any((r) => r.stars === 3)],
     ['honest-pip', any((r) => r.hedgedCount >= 2)],
-    ['second-opinion', any((r) => r.decision === 'ask')],
+    ['second-opinion', any((r) => r.decision === 'ask' && r.checkedSlotIds.length > 0)],
     ['on-a-roll', streak >= 3],
     ['week-of-checks', streak >= 7],
     ['clean-sweep', isFullStory && results.length > 1 && results.every((r) => r.stars === 3)],

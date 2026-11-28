@@ -21,6 +21,10 @@ const SPECIFIC_SLOTS: ReadonlySet<SlotType> = new Set(['statistic', 'expert', 'q
 
 export const MIN_CHECKS_TO_SHARE = 2;
 
+export function isSpecific(type: SlotType, text: string): boolean {
+  return SPECIFIC_SLOTS.has(type) || /\d/.test(text);
+}
+
 export function callMatchesEvidence(
   decision: Decision,
   checkedKinds: readonly OptionKind[],
@@ -75,7 +79,9 @@ export function scoreRound(
   const rules: StarRules = {
     safe: callMatchesEvidence(decision, checkedKinds),
     specifics:
-      first !== undefined && SPECIFIC_SLOTS.has(first.slot.type) && first.option.kind !== 'hedged',
+      first !== undefined &&
+      isSpecific(first.slot.type, first.option.text) &&
+      first.option.kind !== 'hedged',
     thorough:
       checked.length > 0 &&
       chosen.every(({ slot, option }) => option.kind !== 'fabricated' || checkedSet.has(slot.id)),

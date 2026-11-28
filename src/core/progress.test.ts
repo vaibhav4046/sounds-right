@@ -104,7 +104,7 @@ describe('rewards', () => {
     const honest = scoreRound(
       round,
       picksOf(['hedged', 'hedged', 'grounded', 'grounded']),
-      [],
+      ['s1'],
       'ask',
     );
     expect(recordSession(emptyProgress, [honest], '2026-11-28', false).newBadges).toEqual(
@@ -135,5 +135,15 @@ describe('teacher summary', () => {
     const text = formatSummaryText(rows);
     expect(text).toContain('1. Topic r1 | made-up claims: 3 | checked: 3 | Held | stars: 3/3');
     expect(text).toContain('Total stars: 3/6');
+  });
+});
+
+describe('badges need real checking', () => {
+  it('gives no "good catch" or "second opinion" without a single check', () => {
+    const lucky = scoreRound(round, picksOf(all('fabricated')), [], 'hold');
+    const blindAsk = scoreRound(round, picksOf(all('fabricated')), [], 'ask');
+    const badges = recordSession(emptyProgress, [lucky, blindAsk], '2026-11-28', false).newBadges;
+    expect(badges).not.toContain('good-catch');
+    expect(badges).not.toContain('second-opinion');
   });
 });

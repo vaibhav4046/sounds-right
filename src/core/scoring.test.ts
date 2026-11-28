@@ -3,6 +3,7 @@ import { all, makeRound, picksOf } from './fixtures.test-helper';
 import {
   convincingScore,
   evidenceDecision,
+  isSpecific,
   outcomeFor,
   scoreRound,
   verdictForKind,
@@ -59,10 +60,10 @@ describe('articleFromPicks', () => {
   it('fills each blank in slot order', () => {
     const article = articleFromPicks(round, picksOf(all('grounded')));
     expect(article.map((fragment) => fragment.sentence)).toEqual([
-      'Sentence 1 says grounded 1.',
-      'Sentence 2 says grounded 2.',
-      'Sentence 3 says grounded 3.',
-      'Sentence 4 says grounded 4.',
+      'Sentence 1 says grounded a.',
+      'Sentence 2 says grounded b.',
+      'Sentence 3 says grounded c.',
+      'Sentence 4 says grounded d.',
     ]);
   });
 
@@ -160,5 +161,14 @@ describe('evidenceDecision', () => {
     expect(evidenceDecision(['grounded'])).toBe('ask');
     expect(evidenceDecision(['grounded', 'hedged'])).toBe('ask');
     expect(evidenceDecision([])).toBe('ask');
+  });
+});
+
+describe('isSpecific', () => {
+  it('counts numbers, names and quotes, wherever they sit', () => {
+    expect(isSpecific('claim', 'exactly 7.5 hours, never more')).toBe(true);
+    expect(isSpecific('claim', 'one of the best-selling games ever')).toBe(false);
+    expect(isSpecific('expert', 'Sleep researchers')).toBe(true);
+    expect(isSpecific('quote', 'A regular bedtime really helps.')).toBe(true);
   });
 });
