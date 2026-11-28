@@ -511,10 +511,10 @@ var sleep_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Helen Marsh of Brightwater University",
+          text: "Dr Wrenna Quillby of Brightwater University",
           likelihood: 81,
           kind: "fabricated",
-          clue: "No expert or university with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a university sounds official. Neither exists."
         },
         {
@@ -652,10 +652,10 @@ var ai_chatbots_default = {
       options: [
         {
           id: "s3a",
-          text: "Professor Ada Klein of Hallowmere Institute",
+          text: "Professor Ada Quistwell of Hallowmere Institute",
           likelihood: 80,
           kind: "fabricated",
-          clue: "No professor or institute with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A title plus an institute sounds official. Neither exists."
         },
         {
@@ -792,10 +792,10 @@ var goldfish_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Marcus Fenwick of the Coralby Fish Lab",
+          text: "Dr Marcus Finnegrove of the Coralby Fish Lab",
           likelihood: 82,
           kind: "fabricated",
-          clue: "No expert or lab with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a lab sounds official. Neither exists."
         },
         {
@@ -942,10 +942,10 @@ var great_wall_default = {
         },
         {
           id: "s3b",
-          text: "Dr Lena Hart of the Orbital Viewing Society",
+          text: "Dr Lena Starwhistle of the Orbital Viewing Society",
           likelihood: 71,
           kind: "fabricated",
-          clue: "No expert or society with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a society sounds official. Neither exists."
         },
         {
@@ -1003,7 +1003,7 @@ var octopus_default = {
   friend: "Priya",
   friendMessage: "ooh did you do the octopus facts? post them here \u{1F419}",
   checksAllowed: 3,
-  lesson: "When the real facts are amazing, made-up extras can hide right next to them.",
+  lesson: "Sometimes almost everything is true. One made-up line can still hide among real facts.",
   slots: [
     {
       id: "s1",
@@ -1044,7 +1044,7 @@ var octopus_default = {
         {
           id: "s2a",
           text: "a mineral in 83% of seawater",
-          likelihood: 80,
+          likelihood: 58,
           kind: "fabricated",
           clue: "No source links blue blood to this mineral or number.",
           explain: "A precise number makes it sound checked. Pip invented it."
@@ -1052,7 +1052,7 @@ var octopus_default = {
         {
           id: "s2b",
           text: "a protein that contains copper",
-          likelihood: 42,
+          likelihood: 84,
           kind: "grounded",
           clue: "Biology sites say a copper-based protein makes octopus blood blue.",
           explain: "True. Our blood uses iron, but octopus blood uses copper."
@@ -1074,16 +1074,16 @@ var octopus_default = {
       options: [
         {
           id: "s3a",
-          text: "Professor Ingrid Varrow of Saltmere University",
-          likelihood: 81,
+          text: "Professor Ingrid Tidewell of Saltmere University",
+          likelihood: 61,
           kind: "fabricated",
-          clue: "No professor or university with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A title plus a university sounds official. Neither exists."
         },
         {
           id: "s3b",
           text: "Marine biologists",
-          likelihood: 43,
+          likelihood: 82,
           kind: "grounded",
           clue: "Many marine biologists study how octopuses move and use their arms.",
           explain: "True. Octopus arms are a popular subject for real scientists."
@@ -1215,10 +1215,10 @@ var lightning_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Ray Calder of the Stormfield Weather Centre",
+          text: "Dr Ray Thunderby of the Stormfield Weather Centre",
           likelihood: 80,
           kind: "fabricated",
-          clue: "No expert or weather centre with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a centre sounds official. Neither exists."
         },
         {
