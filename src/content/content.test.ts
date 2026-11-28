@@ -91,3 +91,10 @@ describe('the schema rejects bad content', () => {
     expect(bannedWordsIn({ a: 'You were WRONG' })).toEqual(['wrong']);
   });
 });
+
+describe('server catalog', () => {
+  it('lists the same rounds, in the same order, as the app loader', async () => {
+    const { CATALOG } = await import('./catalog');
+    expect(CATALOG.map((r) => r.id)).toEqual(loadRounds().map((r) => r.id));
+  });
+});
