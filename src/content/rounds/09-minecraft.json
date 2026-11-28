@@ -1,0 +1,144 @@
+{
+  "id": "minecraft",
+  "topic": "Is Minecraft the best-selling game ever?",
+  "headline": "The game that sold more than any other",
+  "intro": "Leo needs facts about Minecraft for a talk in class. He asks Pip to help.",
+  "friend": "Zara",
+  "friendMessage": "minecraft facts?? post them, i need them 🙏",
+  "checksAllowed": 3,
+  "lesson": "Sometimes the most likely answer is true. Checking tells you which ones to trust.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "Minecraft is the ___ video game of all time.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "best-selling",
+          "likelihood": 74,
+          "kind": "grounded",
+          "clue": "Guinness World Records lists Minecraft as the best-selling videogame.",
+          "explain": "True. Checking it means you can post it with confidence.",
+          "source": "https://www.guinnessworldrecords.com/world-records/best-selling-video-game"
+        },
+        {
+          "id": "s1b",
+          "text": "most-downloaded free",
+          "likelihood": 51,
+          "kind": "fabricated",
+          "clue": "Minecraft is a paid game, and no record says this.",
+          "explain": "It sounds close to the truth, but Pip made it up."
+        },
+        {
+          "id": "s1c",
+          "text": "maybe one popular",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "Minecraft may be one of the most popular video games, but I'm not sure."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "Minecraft has sold more than ___ copies.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "300 million",
+          "likelihood": 69,
+          "kind": "grounded",
+          "clue": "Guinness says it passed 300 million sales in October 2023.",
+          "explain": "True, and easy to find on the Guinness website.",
+          "source": "https://www.guinnessworldrecords.com/world-records/best-selling-video-game"
+        },
+        {
+          "id": "s2b",
+          "text": "412,857,003 in one year",
+          "likelihood": 62,
+          "kind": "fabricated",
+          "clue": "No source gives this number, and it is far too exact.",
+          "explain": "Very exact numbers feel real. This one was invented.",
+          "sentence": "Minecraft sold 412,857,003 copies in a single year."
+        },
+        {
+          "id": "s2c",
+          "text": "a number I don't have",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "Minecraft has sold a lot of copies, but I don't have the number."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "According to ___, no game has sold more.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "Guinness World Records",
+          "likelihood": 66,
+          "kind": "grounded",
+          "clue": "The Guinness website names Minecraft as the best-selling videogame.",
+          "explain": "True. A trusted record keeper backs this up.",
+          "source": "https://www.guinnessworldrecords.com/world-records/best-selling-video-game"
+        },
+        {
+          "id": "s3b",
+          "text": "the Global Games Ranking Bureau",
+          "likelihood": 58,
+          "kind": "fabricated",
+          "clue": "No bureau by this name exists.",
+          "explain": "Official-sounding names are easy for AI to invent."
+        },
+        {
+          "id": "s3c",
+          "text": "people online, possibly",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some people online say no game has sold more, but I'm not sure."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One game designer said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Minecraft gave every kid a blank world.",
+          "likelihood": 72,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Even when the facts are true, the quote can be made up."
+        },
+        {
+          "id": "s4b",
+          "text": "Players build something new every second.",
+          "likelihood": 53,
+          "kind": "fabricated",
+          "clue": "No designer said this, and nobody has measured it.",
+          "explain": "It sounds like a fun fact, but the quote was invented."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real designer.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real game designer's quote for this."
+        }
+      ]
+    }
+  ]
+}

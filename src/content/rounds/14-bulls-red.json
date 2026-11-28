@@ -1,0 +1,144 @@
+{
+  "id": "bulls-red",
+  "topic": "Do bulls hate the colour red?",
+  "headline": "Why bulls really charge",
+  "intro": "Leo needs facts about animal myths for a class quiz. He asks Pip for help.",
+  "friend": "Ruby",
+  "friendMessage": "is the bull thing true? post what u found 🐂",
+  "checksAllowed": 3,
+  "lesson": "Old sayings get repeated so often that AI can repeat them as facts.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "Bulls charge at a cape because of ___.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "the colour red making them angry",
+          "likelihood": 78,
+          "kind": "fabricated",
+          "clue": "Science sites say cattle can't see red the way we do.",
+          "explain": "This is an old myth. AI repeats it because people say it so often."
+        },
+        {
+          "id": "s1b",
+          "text": "the way the cape moves",
+          "likelihood": 45,
+          "kind": "grounded",
+          "clue": "Live Science says bulls react to the cape's movement, not its colour.",
+          "explain": "True. In tests, bulls charged moving things of any colour.",
+          "source": "https://www.livescience.com/33700-bulls-charge-red.html"
+        },
+        {
+          "id": "s1c",
+          "text": "reasons I can't be sure of",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "Bulls charge at a cape, but I can't be sure why."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "Cattle have ___ kinds of colour cells in their eyes. People have three.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "five, so they see extra colours",
+          "likelihood": 71,
+          "kind": "fabricated",
+          "clue": "Scientists say cattle have fewer colour cells than people, not more.",
+          "explain": "It sounds like a fun fact, but Pip made it up.",
+          "sentence": "Cattle have five kinds of colour cells in their eyes, so they see extra colours."
+        },
+        {
+          "id": "s2b",
+          "text": "only two",
+          "likelihood": 42,
+          "kind": "grounded",
+          "clue": "Scientific American says cattle have only two kinds of colour cells.",
+          "explain": "True. That is why red looks different to them.",
+          "source": "https://www.scientificamerican.com/article/how-the-color-red-influences-our-behavior/"
+        },
+        {
+          "id": "s2c",
+          "text": "some, but I don't know how many",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "Cattle have colour cells in their eyes, but I don't know how many kinds."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "According to ___, bulls do not see red like we do.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "animal scientists",
+          "likelihood": 68,
+          "kind": "grounded",
+          "clue": "Science sites explain that cattle are colour-blind to red.",
+          "explain": "True. Bulls see colour differently from us.",
+          "source": "https://www.livescience.com/33700-bulls-charge-red.html"
+        },
+        {
+          "id": "s3b",
+          "text": "Dr Hollis Brandywine of the Cattle Mood Centre",
+          "likelihood": 61,
+          "kind": "fabricated",
+          "clue": "Searches find no doctor by this name, and the centre is made up.",
+          "explain": "A name plus an official-sounding centre feels real. Neither exists."
+        },
+        {
+          "id": "s3c",
+          "text": "a farmer, maybe",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "A farmer may have said bulls don't see red like we do, but I'm not sure."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One farmer said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Wave anything red and they go wild.",
+          "likelihood": 76,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "The quote repeats the myth, and the farmer was made up."
+        },
+        {
+          "id": "s4b",
+          "text": "My bull ignores my red tractor.",
+          "likelihood": 54,
+          "kind": "fabricated",
+          "clue": "No farmer said these exact words.",
+          "explain": "It fits the real science, but the quote was invented."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real farmer.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real farmer's quote for this."
+        }
+      ]
+    }
+  ]
+}

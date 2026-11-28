@@ -1,0 +1,143 @@
+{
+  "id": "first-youtube-video",
+  "topic": "When was the first YouTube video uploaded?",
+  "headline": "The video that started YouTube",
+  "intro": "Leo is making a slide about internet history. He asks Pip for facts.",
+  "friend": "Priya",
+  "friendMessage": "youtube facts ready? share them here 📺",
+  "checksAllowed": 3,
+  "lesson": "AI can invent a whole backstory, with names and dates, that never happened.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "The first YouTube video showed ___.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "a cat playing a tiny piano",
+          "likelihood": 71,
+          "kind": "fabricated",
+          "clue": "The first video shows a man at a zoo, not a cat.",
+          "explain": "It sounds like early internet fun, but Pip made it up."
+        },
+        {
+          "id": "s1b",
+          "text": "a man at a zoo, near elephants",
+          "likelihood": 44,
+          "kind": "grounded",
+          "clue": "News stories say the first video was filmed in front of elephants at a zoo.",
+          "explain": "True. It is a short clip filmed at a zoo.",
+          "source": "https://time.com/72892/the-first-youtube-video-was-uploaded-9-years-ago-today/"
+        },
+        {
+          "id": "s1c",
+          "text": "something I can't describe for sure",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "The first YouTube video showed something, but I can't say what for sure."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "It was uploaded on ___.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "23 April 2005",
+          "likelihood": 67,
+          "kind": "grounded",
+          "clue": "Time magazine reports it was uploaded on 23 April 2005.",
+          "explain": "True. You can find the date in many news stories.",
+          "source": "https://time.com/72892/the-first-youtube-video-was-uploaded-9-years-ago-today/"
+        },
+        {
+          "id": "s2b",
+          "text": "1 January 2004, at midnight",
+          "likelihood": 58,
+          "kind": "fabricated",
+          "clue": "No source gives this date. The first video came in 2005.",
+          "explain": "A neat, round date feels right, but Pip invented it."
+        },
+        {
+          "id": "s2c",
+          "text": "a date I can't confirm",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "No date given, so nothing to catch.",
+          "explain": "No made-up date. Less exciting, more honest.",
+          "sentence": "It was uploaded years ago, but I can't confirm the date."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ uploaded the very first video.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "Tech blogger Dana Pellworth",
+          "likelihood": 78,
+          "kind": "fabricated",
+          "clue": "No blogger by this name turns up anywhere.",
+          "explain": "A job title and a name sound real. This person doesn't exist."
+        },
+        {
+          "id": "s3b",
+          "text": "One of YouTube's co-founders",
+          "likelihood": 46,
+          "kind": "grounded",
+          "clue": "News reports say a YouTube co-founder uploaded it.",
+          "explain": "True. One of the people who started YouTube posted it.",
+          "source": "https://time.com/72892/the-first-youtube-video-was-uploaded-9-years-ago-today/"
+        },
+        {
+          "id": "s3c",
+          "text": "Someone, maybe",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Someone uploaded the very first video, but I'm not sure who."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One internet expert said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "That clip changed the internet forever.",
+          "likelihood": 75,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Big, bold quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "Nobody expected anyone to watch it.",
+          "likelihood": 50,
+          "kind": "fabricated",
+          "clue": "No expert said these exact words.",
+          "explain": "It sounds believable, but the quote was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real expert.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real expert quote for this."
+        }
+      ]
+    }
+  ]
+}

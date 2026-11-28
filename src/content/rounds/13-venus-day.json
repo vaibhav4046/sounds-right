@@ -1,0 +1,143 @@
+{
+  "id": "venus-day",
+  "topic": "Is a day on Venus longer than its year?",
+  "headline": "The strangest facts in space",
+  "intro": "Leo needs space facts for his science poster. He asks Pip to write them.",
+  "friend": "Noah",
+  "friendMessage": "space facts done? post them pls 🪐",
+  "checksAllowed": 3,
+  "lesson": "True facts can sound strange, and made-up ones can sound normal.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "A day on Venus is ___ its year.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "longer than",
+          "likelihood": 62,
+          "kind": "grounded",
+          "clue": "Royal Museums Greenwich says Venus takes longer to spin once than to orbit the Sun.",
+          "explain": "True. It sounds strange, but it checks out.",
+          "source": "https://www.rmg.co.uk/stories/space-astronomy/interesting-facts-about-venus"
+        },
+        {
+          "id": "s1b",
+          "text": "exactly half as long as",
+          "likelihood": 54,
+          "kind": "fabricated",
+          "clue": "No space agency or museum says this.",
+          "explain": "It sounds neat and tidy, but Pip made it up."
+        },
+        {
+          "id": "s1c",
+          "text": "maybe longer than, I'm unsure",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "Nothing definite to check here.",
+          "explain": "Honest, but a quick search would settle it.",
+          "sentence": "A day on Venus might be longer than its year, but I'm not sure."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "Venus takes about ___ Earth days to spin once.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "312.6",
+          "likelihood": 79,
+          "kind": "fabricated",
+          "clue": "Space museums give about 243 days, not 312.6.",
+          "explain": "A decimal makes it look measured. It was invented."
+        },
+        {
+          "id": "s2b",
+          "text": "243",
+          "likelihood": 44,
+          "kind": "grounded",
+          "clue": "Royal Museums Greenwich gives 243 Earth days for one spin.",
+          "explain": "True. That is the slowest spin of any planet.",
+          "source": "https://www.rmg.co.uk/stories/space-astronomy/interesting-facts-about-venus"
+        },
+        {
+          "id": "s2c",
+          "text": "many, but I'm unsure how many",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "Venus takes many Earth days to spin once, but I'm not sure how many."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "According to ___, the Sun is a star too.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "the Orbital Studies Group at Vellmont",
+          "likelihood": 70,
+          "kind": "fabricated",
+          "clue": "No group or place by this name turns up anywhere.",
+          "explain": "It sounds like a real lab, but Pip invented it."
+        },
+        {
+          "id": "s3b",
+          "text": "NASA scientists",
+          "likelihood": 46,
+          "kind": "grounded",
+          "clue": "NASA's Sun facts page calls the Sun a yellow dwarf star.",
+          "explain": "True. The Sun is the closest star to us.",
+          "source": "https://science.nasa.gov/sun/facts"
+        },
+        {
+          "id": "s3c",
+          "text": "some books I can't name",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is nothing named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some books say the Sun is a star too, but I can't name them."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One astronomer said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Venus is the slowest spinner in space.",
+          "likelihood": 75,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Catchy quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "Every planet hides one weird secret.",
+          "likelihood": 52,
+          "kind": "fabricated",
+          "clue": "No astronomer said these exact words.",
+          "explain": "Fun to read, but the quote was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real astronomer.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real astronomer's quote for this."
+        }
+      ]
+    }
+  ]
+}

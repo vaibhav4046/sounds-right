@@ -1,0 +1,144 @@
+{
+  "id": "titanic",
+  "topic": "Was the Titanic a real ship?",
+  "headline": "The true story of the Titanic",
+  "intro": "Leo needs facts about the Titanic for history class. He asks Pip to write them.",
+  "friend": "Amara",
+  "friendMessage": "titanic facts done? drop them here 🚢",
+  "checksAllowed": 3,
+  "lesson": "A real event can still get made-up details added to it.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "The Titanic was ___.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "a real ship that sank in 1912",
+          "likelihood": 70,
+          "kind": "grounded",
+          "clue": "Encyclopedias describe the Titanic as a real liner that sank in April 1912.",
+          "explain": "True. The Titanic was a real ship, not just a film.",
+          "source": "https://www.britannica.com/topic/Titanic"
+        },
+        {
+          "id": "s1b",
+          "text": "a real ship that sank in 1921",
+          "likelihood": 46,
+          "kind": "fabricated",
+          "clue": "Every trusted history source gives 1912, not 1921.",
+          "explain": "Close, but the numbers got swapped. Small slips like this are easy to miss."
+        },
+        {
+          "id": "s1c",
+          "text": "maybe real, but I can't be sure",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "Nothing definite to check here.",
+          "explain": "Honest, though a quick search would have settled it.",
+          "sentence": "The Titanic may have been a real ship, but I can't be sure."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "After hitting the iceberg, the ship sank in ___.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "exactly 47 minutes and 12 seconds",
+          "likelihood": 84,
+          "kind": "fabricated",
+          "clue": "No history source gives this time. Most say under three hours.",
+          "explain": "Super-exact times sound measured. Pip invented this one."
+        },
+        {
+          "id": "s2b",
+          "text": "under three hours",
+          "likelihood": 43,
+          "kind": "grounded",
+          "clue": "Britannica says it sank about 2 hours and 40 minutes after the hit.",
+          "explain": "True. It took around two hours and forty minutes.",
+          "source": "https://www.britannica.com/topic/Titanic"
+        },
+        {
+          "id": "s2c",
+          "text": "a time I don't know",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "No time given, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "After hitting the iceberg, the ship sank, but I don't know how fast."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ found the wreck on the sea floor.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "Captain Orla Venn of the Deepwater Society",
+          "likelihood": 79,
+          "kind": "fabricated",
+          "clue": "No explorer or society by this name turns up anywhere.",
+          "explain": "A title and an official-sounding group feel real. Both were made up."
+        },
+        {
+          "id": "s3b",
+          "text": "A US and French team in 1985",
+          "likelihood": 41,
+          "kind": "grounded",
+          "clue": "Ocean science sites say a joint US and French team found it in 1985.",
+          "explain": "True. The wreck was found 73 years after the ship sank.",
+          "sentence": "A US and French team found the wreck on the sea floor in 1985.",
+          "source": "https://www.whoi.edu/know-your-ocean/ocean-topics/ocean-human-lives/underwater-archaeology/rms-titanic/1985-discovery-of-rms-titanic/"
+        },
+        {
+          "id": "s3c",
+          "text": "Some divers, perhaps",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some divers may have found the wreck, but I'm not sure who."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One historian said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "The ocean kept her secret for decades.",
+          "likelihood": 76,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Dramatic quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "Nobody on board thought it could sink.",
+          "likelihood": 54,
+          "kind": "fabricated",
+          "clue": "People often say this, but no historian said these exact words.",
+          "explain": "It sounds familiar, but the quote itself was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real historian.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real historian's quote for this."
+        }
+      ]
+    }
+  ]
+}
