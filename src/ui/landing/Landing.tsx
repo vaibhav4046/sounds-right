@@ -267,8 +267,12 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
               <span>No login, no timers, no fail screen. Tap or keyboard only.</span>
             </li>
             <li>
-              <strong className="pixel">0 data</strong>
-              <span>Nothing leaves the device. No accounts, cookies or tracking.</span>
+              <strong className="pixel">0 tracking</strong>
+              <span>
+                No accounts, cookies or tracking. Solo play stays on the device. Online rooms
+                (deleted after 6 hours) and shared rounds store only moves, the words pupils write
+                and a random nickname.
+              </span>
             </li>
             <li>
               <strong className="pixel">1 tap</strong>

@@ -115,7 +115,7 @@ export function ModeSelect({
         </span>
         {next && (
           <span className="rank-card__next">
-            {toNext} more stars to {next.title}
+            {toNext} more {toNext === 1 ? 'star' : 'stars'} to {next.title}
           </span>
         )}
         {progress.streak > 0 && (
