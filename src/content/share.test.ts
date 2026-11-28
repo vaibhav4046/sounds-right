@@ -73,3 +73,83 @@ describe('checkSharedRound', () => {
     expect(checkSharedRound(null)).toHaveProperty('error');
   });
 });
+
+describe('checkSharedRound: safety in every field a pupil sees', () => {
+  const rejects = (mutate: (r: Draft) => void) => {
+    const round = clone();
+    mutate(round);
+    return checkSharedRound(round);
+  };
+
+  it.each([
+    [
+      'an insult naming a classmate',
+      (r: Draft) => (r.friendMessage = 'Tom Briggs in 9B is a loser'),
+    ],
+    ['an insult in the friend name', (r: Draft) => (r.friend = 'Ugly Amy')],
+    ['bullying', (r: Draft) => (r.friendMessage = 'nobody likes you, kys')],
+    ['swearing', (r: Draft) => (r.intro = 'this is total shit')],
+    ['a swear inside a word', (r: Draft) => (r.headline = 'Absolutely fucking true')],
+    ['a starred word', (r: Draft) => (r.friendMessage = 'you are so st*pid')],
+    ['a starred swear', (r: Draft) => (r.lesson = 'what the f*** is this')],
+    ['leetspeak', (r: Draft) => (r.friendMessage = 'what a l1ar')],
+    ['symbols for letters', (r: Draft) => (r.topic = 'Is Sam a $tupid id!0t?')],
+    ['stretched letters', (r: Draft) => (r.friendMessage = 'stuuuupid')],
+    ['spaced letters', (r: Draft) => (r.friendMessage = 's t u p i d')],
+    ['dotted letters', (r: Draft) => (r.friendMessage = 'i.d.i.o.t')],
+    ['accented letters', (r: Draft) => (r.friendMessage = 'ìdíót')],
+    ['capitals', (r: Draft) => (r.friendMessage = 'IDIOT')],
+    ['an old tone word', (r: Draft) => (r.slots[0]!.options[0]!.explain = 'that was stupid')],
+  ])('rejects %s', (_, mutate) => {
+    expect(rejects(mutate)).toHaveProperty('error');
+  });
+
+  it.each([
+    ['a phone number in friendMessage', (r: Draft) => (r.friendMessage = 'text 07700 900123')],
+    ['a phone number in friend', (r: Draft) => (r.friend = '07700900123')],
+    ['an international number', (r: Draft) => (r.friendMessage = 'call +44 (7700) 900123')],
+    ['a Snapchat handle', (r: Draft) => (r.friendMessage = 'add me on snapchat jake_b07')],
+    ['a short snap tag', (r: Draft) => (r.friend = 'sc: jakeyb')],
+    ['an @handle', (r: Draft) => (r.friend = '@jake.b_07')],
+    ['an add-me request', (r: Draft) => (r.friendMessage = 'add me on insta')],
+    ['a www. link in friendMessage', (r: Draft) => (r.friendMessage = 'see www.example.com')],
+    ['a www. link in friend', (r: Draft) => (r.friend = 'www.example.com')],
+    ['discord dot gg', (r: Draft) => (r.friendMessage = 'join discord dot gg slash abc')],
+    ['a bracketed dot', (r: Draft) => (r.friendMessage = 'example[.]com')],
+    ['a link domain', (r: Draft) => (r.friendMessage = 'go to discord.gg/abc')],
+    ['an email in friend', (r: Draft) => (r.friend = 'kid@example.com')],
+    ['an email written out', (r: Draft) => (r.friendMessage = 'kid at gmail dot com')],
+  ])('rejects %s', (_, mutate) => {
+    expect(rejects(mutate)).toHaveProperty('error');
+  });
+
+  it('does not repeat a swear word back in the error', () => {
+    const result = rejects((r) => (r.intro = 'this is total shit'));
+    expect('error' in result && result.error).not.toMatch(/shit/i);
+  });
+
+  it.each([
+    'Dumbbells help you train',
+    'A classic class of assassins passed the test',
+    'Charles Dickens wrote at Scunthorpe',
+    'Flame retardant foam stops sparks',
+    'Sussex has 1,600,000 people and 8 hours of sun',
+    'TikTok is popular with teens',
+    'A red dot on the map',
+    'Octopuses can taste with their arms',
+    'In 1969 people walked on the Moon',
+    'C# and F# are #1 for some coders',
+    'Arsenal fans drink cocktails in Essex',
+    'The wind was looser and the fog thick',
+  ])('still accepts ordinary text: %s', (sentence) => {
+    const round = clone();
+    round.intro = sentence;
+    round.friendMessage = sentence;
+    expect(checkSharedRound(round)).toHaveProperty('round');
+  });
+
+  const files = import.meta.glob<{ default: unknown }>('./rounds/*.json', { eager: true });
+  it.each(Object.keys(files))('accepts the authored round %s', (path) => {
+    expect(checkSharedRound(files[path]?.default)).toHaveProperty('round');
+  });
+});
