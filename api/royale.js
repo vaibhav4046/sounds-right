@@ -1471,7 +1471,7 @@ async function handleRoyale(request) {
   }
 }
 
-// server/vercelHandler.ts
+// server/handlers/royale.ts
 async function handler(req, res) {
   const result = await handleRoyale({
     method: req.method ?? "GET",
