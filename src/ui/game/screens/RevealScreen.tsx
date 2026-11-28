@@ -43,8 +43,8 @@ export function revealCopy(result: RoundResult): { title: string; body: string; 
     };
   if (result.outcome === 'asked' && !result.rules.safe)
     return {
-      title: 'You asked',
-      body: 'Asking is never wrong. But one of your checks had already found something made up, and that is enough to hold it back.',
+      title: 'You already had your answer',
+      body: 'One of your checks found something made up. That is enough to hold it back without asking.',
       voice: '',
     };
   if (result.outcome === 'fine' && result.checkedSlotIds.length < MIN_CHECKS_TO_SHARE)

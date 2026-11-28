@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { countFabricated } from '../../core/article';
 import { dailyRoundIndex, dayKey } from '../../core/daily';
 import { currentRound, initialState, reduce } from '../../core/machine';
 import { finishStory, recordRound, type BadgeId, type Progress } from '../../core/rewards';
 import { packRun, unpackRun } from '../../core/run';
 import { newlyUnlocked, type AvatarItem } from '../../core/avatar';
-import { outcomeFor, verdictForKind } from '../../core/scoring';
+import { scoreRound, verdictForKind } from '../../core/scoring';
 import { shuffleOptions } from '../../core/shuffle';
 import type { Decision, GameState, Mode, Option, Round } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
@@ -17,7 +16,7 @@ import { readStore, saveProgress, writeStore } from '../storage';
 import { SettingsPanel, TeacherPanel } from './Panels';
 import { ChatScreen } from './screens/ChatScreen';
 import { EndScreen } from './screens/EndScreen';
-import { OUTCOME_COPY, RevealScreen } from './screens/RevealScreen';
+import { RevealScreen, revealCopy } from './screens/RevealScreen';
 import { ArticleScreen, IntroScreen, ModeSelect } from './screens/StoryScreens';
 import { WriteScreen } from './screens/WriteScreen';
 import { VERDICT_LABEL } from './widgets';
@@ -211,8 +210,9 @@ export function Game({
   const decide = (decision: Decision) => {
     dispatch({ type: 'DECIDE', decision });
     playSfx(decision === 'share' ? 'post' : decision);
-    const fakes = round ? countFabricated(round, state.picks) : 0;
-    setAnnouncement(OUTCOME_COPY[outcomeFor(decision, fakes)].title);
+    // Announce the same heading the results screen shows, so screen readers hear what is on screen.
+    if (round)
+      setAnnouncement(revealCopy(scoreRound(round, state.picks, state.checked, decision)).title);
   };
 
   const readScreen = () => {
