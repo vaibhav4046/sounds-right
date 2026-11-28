@@ -81,7 +81,7 @@ No Blockers were found. Every flow worked end to end, including online mode acro
 
 **Confusing words.** See finding 13. The biggest risk is "Hold", which is the main decision and is not a common word for "do not post".
 
-**Layout.** The chat screen was 1590 px tall on an 844 px phone. The decision buttons were about two screens down (finding 8). No tap targets were under 44 px.
+**Layout.** The chat screen was 1590 px tall on an 844 px phone. The decision buttons were about two screens down (finding 8). On the reveal screen, no buttons were under 44 px (other screens were not measured).
 
 **Learning point.** Partly. He used the rule of thumb correctly ("Found something made up? Hold") and got "Good catch". But he checked a number first ("exactly 7.5 hours") and the game said he had not checked a number first (finding 2). That message tells him the opposite of the lesson.
 
@@ -95,7 +95,7 @@ No Blockers were found. Every flow worked end to end, including online mode acro
 
 **Broken.** Nothing broke. Online mode, share codes and the Round Maker all worked. The first script run timed out on a button while the online game changed screens. A second, slower run completed the whole game, so this was the script, not the site.
 
-**Reading load.** Teacher section 47 words. Round Maker 249 words on first view, which is fine for an adult.
+**Reading load.** The teacher section is short (four boxes). The Round Maker has 249 words on first view, which is fine for an adult.
 
 **Learning point.** Online mode carries the habit well while playing ("Make it sound real. You score when a Human posts it."). But the results screen does not show what was made up (finding 7), so the teacher would need to explain it out loud.
 

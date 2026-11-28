@@ -134,7 +134,16 @@ export function Game({
     setUnlocked(freshUnlocks);
     if (recorded.newBadges.length > 0) playSfx('badge');
     else if (freshUnlocks.length > 0) playSfx('unlock');
-  }, [state.phase, state.mode, state.results, state.order.length, rounds.length, progress, today, onProgress]);
+  }, [
+    state.phase,
+    state.mode,
+    state.results,
+    state.order.length,
+    rounds.length,
+    progress,
+    today,
+    onProgress,
+  ]);
 
   const check = (slotId: string) => {
     const before = state.checked.length;
