@@ -51,7 +51,10 @@ function start(
   rounds: readonly Round[],
 ): GameState {
   if (state.phase !== 'title') return state;
-  const order = action.order.filter((i) => Number.isInteger(i) && i >= 0 && i < rounds.length);
+  // A round may appear once per game: [0, 0, 0] would replay one round and inflate stars.
+  const order = [
+    ...new Set(action.order.filter((i) => Number.isInteger(i) && i >= 0 && i < rounds.length)),
+  ];
   if (order.length === 0) return state;
   return { ...initialState, phase: 'intro', mode: action.mode, order };
 }

@@ -157,6 +157,15 @@ describe('reduce: illegal actions leave state unchanged', () => {
     ).toBe(initialState);
   });
 
+  it('drops repeated rounds from the order, keeping first-seen order', () => {
+    expect(
+      reduce(initialState, { type: 'START', mode: 'story', order: [0, 0, 0] }, rounds).order,
+    ).toEqual([0]);
+    expect(
+      reduce(initialState, { type: 'START', mode: 'story', order: [1, 0, 1, 9, 0] }, rounds).order,
+    ).toEqual([1, 0]);
+  });
+
   it('ignores everything but start on the title screen', () => {
     expect(reduce(initialState, { type: 'CONTINUE' }, rounds)).toBe(initialState);
   });
