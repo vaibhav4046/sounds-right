@@ -46,7 +46,7 @@ Why "be the AI" works:
 4. **Reveal.** Stamps show what was true, made up or unsure. You earn up to 3 stars:
    - ★ **Your call matched what you found.** Hold if you found a fake. Post only after 2 or more checks that all came back found. Ask if you're still not sure. No checks, no star.
    - ★ **You checked a number, name or quote first.**
-   - ★ **Nothing made-up was left unchecked.**
+   - ★ **Nothing made-up was left unchecked.** If there were more made-up claims than checks, this star is earned when every check found one.
 
 The landing page has a 60-second interactive tutorial that walks through all of this.
 

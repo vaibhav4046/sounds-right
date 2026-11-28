@@ -1073,3 +1073,28 @@
 :root[data-easy='true'] .pixel {
   font-family: var(--font-body);
 }
+
+/* Keep the claims in view on phones and short laptop screens. */
+@media (max-width: 600px), (max-height: 860px) {
+  .phone__bar {
+    padding: 8px 12px;
+  }
+
+  .phone__thread {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .msg {
+    padding: 8px 10px;
+  }
+
+  .link-card {
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+
+  .checks {
+    padding: 12px;
+  }
+}

@@ -82,7 +82,7 @@ describe('scoreRound stars', () => {
   const cases: [string, OptionKind[], string[], Decision, number][] = [
     ['all made up, no checks, shared', all('fabricated'), [], 'share', 0],
     ['all made up, no checks, asked: no evidence, no star', all('fabricated'), [], 'ask', 0],
-    ['all made up, specifics checked, held', all('fabricated'), ['s2', 's3', 's4'], 'hold', 2],
+    ['all made up, specifics checked, held', all('fabricated'), ['s2', 's3', 's4'], 'hold', 3],
     [
       'three made up and a hedge, specifics checked, held',
       ['hedged', 'fabricated', 'fabricated', 'fabricated'],
@@ -132,9 +132,15 @@ describe('scoreRound stars', () => {
     expect(scoreRound(round, picksOf(kinds), checked, decision).stars).toBe(expected);
   });
 
+  it('gives the thorough star when every check hit a fake and there were more fakes than checks', () => {
+    const allFake = picksOf(all('fabricated'));
+    expect(scoreRound(round, allFake, ['s2', 's3', 's4'], 'hold').stars).toBe(3);
+    expect(scoreRound(round, allFake, ['s2', 's3'], 'hold').rules.thorough).toBe(false);
+  });
+
   it('records which star rules were met', () => {
     const result = scoreRound(round, picksOf(all('fabricated')), ['s2', 's3', 's4'], 'hold');
-    expect(result.rules).toEqual({ safe: true, specifics: true, thorough: false });
+    expect(result.rules).toEqual({ safe: true, specifics: true, thorough: true });
     expect(scoreRound(round, picksOf(all('hedged')), ['s2'], 'ask').rules.specifics).toBe(false);
     expect(result.outcome).toBe('caught');
     expect(result.fabricatedCount).toBe(4);

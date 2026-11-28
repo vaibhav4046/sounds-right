@@ -112,7 +112,7 @@ describe('a full royale', () => {
     const ai = Object.keys(state.roles).find((id) => state.roles[id] === 'ai') as string;
     expect(state.roundPoints[ai]).toBe(POINTS.fooled + POINTS.convincing);
     expect(state.verdicts.p1?.outcome).toBe('spread');
-    expect(state.roundPoints.p2).toBe(2 * POINTS.star);
+    expect(state.roundPoints.p2).toBe(3 * POINTS.star);
   });
 
   it('scales to a full room of 100 and refuses player 101', () => {

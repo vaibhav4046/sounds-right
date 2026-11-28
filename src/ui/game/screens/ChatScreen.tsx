@@ -53,17 +53,6 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
           {showTip && (
             <p className="tip">Tip: numbers, names and quotes are worth checking first.</p>
           )}
-          <ul className="rule-of-thumb" aria-label="Leo's rule of thumb">
-            <li>
-              🔍 Found something made up? <strong>Hold</strong>
-            </li>
-            <li>
-              ✅ Two or more checks, all found? <strong>Post</strong>
-            </li>
-            <li>
-              ❓ Still not sure? <strong>Ask someone</strong>
-            </li>
-          </ul>
           <ul className="claims">
             {article.map((fragment, i) => {
               const isChecked = state.checked.includes(fragment.slotId);
@@ -93,6 +82,17 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
                 </li>
               );
             })}
+          </ul>
+          <ul className="rule-of-thumb" aria-label="Leo's rule of thumb">
+            <li>
+              🔍 Found something made up? <strong>Hold</strong>
+            </li>
+            <li>
+              ✅ Two or more checks, all found? <strong>Post</strong>
+            </li>
+            <li>
+              ❓ Still not sure? <strong>Ask someone</strong>
+            </li>
           </ul>
         </div>
       </div>
