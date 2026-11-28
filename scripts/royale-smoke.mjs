@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+const ROUND_FILES = readdirSync('src/content/rounds').filter((f) => f.endsWith('.json')).sort().map((f) => f.replace('.json', ''));
 const base = process.argv[2] ?? 'http://localhost:5180';
 const players = Number(process.argv[3] ?? 12);
 const api = async (body) => {
@@ -26,7 +28,7 @@ await act(host, { type: 'start' });
 
 for (let r = 0; r < 2; r++) {
   room = (await get(code)).room;
-  const roundId = ['01-sleep', '02-ai-chatbots', '03-goldfish', '04-great-wall', '05-octopus', '06-lightning'][room.order[room.round]];
+  const roundId = ROUND_FILES[room.order[room.round]];
   const ais = everyone.filter((p) => room.roles[p.playerId] === 'ai');
   const content = (await import(`../src/content/rounds/${roundId}.json`, { with: { type: 'json' } })).default;
   const fakes = Object.fromEntries(content.slots.map((s) => [s.id, (s.options.find((o) => o.kind === 'fabricated') ?? s.options[0]).id]));

@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+const ROUND_FILES = readdirSync('src/content/rounds').filter((f) => f.endsWith('.json')).sort().map((f) => f.replace('.json', ''));
 const base = process.argv[2] ?? 'http://localhost:5180';
 const api = async (body) => {
   const res = await fetch(`${base}/api/royale`, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -13,7 +15,7 @@ console.log('players:', Object.values(room.players).map((p) => `${p.name}${p.bot
 for (let r = 0; r < 3; r++) {
   const role = room.roles[host.playerId];
   if (room.phase === 'write' && role === 'ai') {
-    const roundId = ['01-sleep', '02-ai-chatbots', '03-goldfish', '04-great-wall', '05-octopus', '06-lightning'][room.order[room.round]];
+    const roundId = ROUND_FILES[room.order[room.round]];
     const picks = roundId
       ? Object.fromEntries((await import(`../src/content/rounds/${roundId}.json`, { with: { type: 'json' } })).default.slots.map((s) => [s.id, s.options[0].id]))
       : null;
