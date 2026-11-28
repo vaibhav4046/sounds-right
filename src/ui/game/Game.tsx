@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { countFabricated } from '../../core/article';
-import { dailyRoundIndex, dayKey, storyOrder } from '../../core/daily';
+import { dailyRoundIndex, dayKey } from '../../core/daily';
 import { currentRound, initialState, reduce } from '../../core/machine';
 import { recordSession, type BadgeId, type Progress } from '../../core/rewards';
 import { newlyUnlocked, type AvatarItem } from '../../core/avatar';
 import { outcomeFor, verdictForKind } from '../../core/scoring';
-import { hashString, shuffleOptions } from '../../core/shuffle';
-import { classSeed } from '../../core/classCode';
-import type { Decision, GameState, Mode, Option, Round, RoundResult } from '../../core/types';
+import { shuffleOptions } from '../../core/shuffle';
+import type { Decision, GameState, Mode, Option, Round } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
 import { canSpeak, isSpeaking, speak, stopSpeaking } from '../a11y/speech';
-import { Pip, type PipMood } from '../pixel/Pip';
+import { Pip } from '../pixel/Pip';
 import { PixelSprite } from '../pixel/PixelSprite';
 import { STAR } from '../pixel/sprites';
 import { readStore, saveProgress, writeStore } from '../storage';
@@ -26,6 +25,9 @@ import { playLine, stopLine } from '../a11y/voice';
 import { lineText } from '../voice/lines';
 import { playSfx } from '../a11y/sound';
 import { LiveBoard, useLiveRoom } from './LiveRoom';
+import { Confetti, ignoreRepeatTaps } from './effects';
+import { pipFor, PHASE_VOICE } from './pipLines';
+import { planSession, STORY_ROUNDS } from '../../core/session';
 
 interface GameProps {
   rounds: Round[];
@@ -40,68 +42,6 @@ interface GameProps {
 }
 
 const DAILY_KEY = 'sr:daily';
-
-function pipFor(
-  state: GameState,
-  round: Round | undefined,
-  hovered: Option | null,
-): { mood: PipMood; voice: string } {
-  switch (state.phase) {
-    case 'title':
-      return { mood: 'idle', voice: 'pip-title' };
-    case 'intro':
-      return { mood: 'wow', voice: 'pip-intro' };
-    case 'writing':
-      if (!hovered) return { mood: 'think', voice: 'pip-write' };
-      if (hovered.kind === 'hedged') return { mood: 'think', voice: 'pip-hedge' };
-      return hovered.likelihood >= 70
-        ? { mood: 'smug', voice: 'pip-likely' }
-        : { mood: 'think', voice: 'pip-maybe' };
-    case 'article':
-      return { mood: 'smug', voice: 'pip-article' };
-    case 'chat':
-      return { mood: 'idle', voice: 'pip-chat' };
-    case 'reveal':
-      return round && countFabricated(round, state.picks) > 0
-        ? { mood: 'oops', voice: 'pip-oops' }
-        : { mood: 'happy', voice: 'pip-real' };
-    case 'end':
-      return { mood: 'happy', voice: 'pip-end' };
-  }
-}
-
-const PHASE_VOICE: Partial<Record<GameState['phase'], (result?: RoundResult) => string>> = {
-  intro: () => 'pip-intro',
-  writing: () => 'pip-write',
-  article: () => 'pip-article',
-  chat: () => 'leo-check',
-  reveal: (result) => (result ? `outcome-${result.outcome}` : 'pip-oops'),
-  end: () => 'guide-ten',
-};
-
-function ignoreRepeatTaps(event: React.MouseEvent) {
-  if (event.detail > 1) {
-    event.stopPropagation();
-    event.preventDefault();
-  }
-}
-
-function Confetti() {
-  return (
-    <div className="confetti" aria-hidden="true">
-      {Array.from({ length: 28 }, (_, i) => (
-        <span
-          key={i}
-          style={{
-            left: `${(i * 37) % 100}%`,
-            animationDelay: `${(i % 7) * 90}ms`,
-            background: ['#ffcf4a', '#5edb8b', '#ff6b7a', '#6ec6ff', '#9b7bff'][i % 5],
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
 export function Game({
   onLocker,
@@ -141,19 +81,16 @@ export function Game({
   const result = state.results[state.results.length - 1];
   const pip = pipFor(state, round, hovered);
 
-  const sessionPlan = (mode: Mode, classCode: string | null) => {
-    if (classCode) {
-      const seed = classSeed(classCode);
-      return { seed, order: storyOrder(rounds.length, seed) };
-    }
-    if (mode === 'daily') return { seed: hashString(today), order: [dailyIndex] };
-    if (session.plays === 0) return { seed: 1, order: storyOrder(rounds.length) };
-    const seed = Date.now() >>> 0;
-    return { seed, order: storyOrder(rounds.length, seed) };
-  };
-
   const start = (mode: Mode, classCode: string | null = null) => {
-    const { seed, order } = sessionPlan(mode, classCode);
+    const { seed, order } = planSession({
+      mode,
+      classCode,
+      roundCount: rounds.length,
+      today,
+      dailyIndex,
+      plays: session.plays,
+      now: Date.now(),
+    });
     recordedRef.current = false;
     setNewBadges([]);
     setUnlocked([]);
@@ -187,7 +124,7 @@ export function Game({
   useEffect(() => {
     if (state.phase !== 'end' || recordedRef.current) return;
     recordedRef.current = true;
-    const isFullStory = state.mode === 'story' && state.results.length === rounds.length;
+    const isFullStory = state.mode === 'story' && state.results.length === state.order.length;
     const recorded = recordSession(progress, state.results, today, isFullStory);
     if (state.mode === 'daily') writeStore(DAILY_KEY, today);
     saveProgress(recorded.progress);
@@ -197,7 +134,7 @@ export function Game({
     setUnlocked(freshUnlocks);
     if (recorded.newBadges.length > 0) playSfx('badge');
     else if (freshUnlocks.length > 0) playSfx('unlock');
-  }, [state.phase, state.mode, state.results, rounds.length, progress, today, onProgress]);
+  }, [state.phase, state.mode, state.results, state.order.length, rounds.length, progress, today, onProgress]);
 
   const check = (slotId: string) => {
     const before = state.checked.length;
@@ -306,7 +243,7 @@ export function Game({
           {state.phase === 'title' && (
             <ModeSelect
               progress={progress}
-              storyLength={rounds.length}
+              storyLength={Math.min(STORY_ROUNDS, rounds.length)}
               dailyTopic={rounds[dailyIndex]?.topic ?? ''}
               isDailyDone={readStore(DAILY_KEY) === today}
               onStart={(mode, code) => start(mode, code ?? null)}

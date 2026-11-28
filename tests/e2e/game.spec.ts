@@ -58,18 +58,18 @@ test('1 happy path: full story, stars sum matches', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page, 'story');
   let sum = 0;
-  for (let r = 1; r <= 6; r++) {
-    await expect(page.locator('.game-bar__title')).toHaveText(`Round ${r}/6`);
+  for (let r = 1; r <= 4; r++) {
+    await expect(page.locator('.game-bar__title')).toHaveText(`Round ${r}/4`);
     await playRound(page, 2);
     sum += await page.locator('.rules li.rule--on').count();
     await expect(page.locator('.game-bar__stars')).toHaveAttribute(
       'aria-label',
       `${sum} stars this game`,
     );
-    await page.getByRole('button', { name: r === 6 ? 'See your results' : 'Next round' }).click();
+    await page.getByRole('button', { name: r === 4 ? 'See your results' : 'Next round' }).click();
   }
   await expect(page.getByRole('heading', { name: 'The 10-second check' })).toBeVisible();
-  await expect(page.locator('.tally__big')).toHaveText(`${sum}/18`);
+  await expect(page.locator('.tally__big')).toHaveText(`${sum}/12`);
   expect(errors).toEqual([]);
 });
 
@@ -156,7 +156,7 @@ test('4 spam clicks', async ({ page }) => {
   await page.getByRole('button', { name: /Post it/ }).click({ clickCount: 3, delay: 5 });
   await expect(page.locator('.score')).toBeVisible();
   await page.getByRole('button', { name: 'Next round' }).click({ clickCount: 3, delay: 5 });
-  await expect(page.locator('.game-bar__title')).toHaveText('Round 2/6');
+  await expect(page.locator('.game-bar__title')).toHaveText('Round 2/4');
   await expect(page.getByRole('button', { name: 'Start writing' })).toBeVisible();
   expect(errors).toEqual([]);
 });
