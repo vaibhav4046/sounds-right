@@ -1287,6 +1287,7 @@ var files = {
 var CATALOG = Object.entries(files).map(([name, raw]) => parseRound(raw, name));
 
 // server/royaleService.ts
+var firstParam = (value) => (Array.isArray(value) ? value[0] : value) ?? "";
 var ITEM_KEYS = new Set(AVATAR_ITEMS.map((item2) => `${item2.part}:${item2.id}`));
 var lookSchema = z2.record(z2.string(), z2.string()).nullable().optional().transform(
   (look) => look ? Object.fromEntries(
@@ -1450,7 +1451,7 @@ async function act(code, playerId, token, move) {
 async function handleRoyale(request) {
   try {
     if (request.method === "GET") {
-      const code = normalizeCode(request.query.code ?? "");
+      const code = normalizeCode(firstParam(request.query.code));
       if (!code) return { status: 400, body: { error: "Missing room code" } };
       const row = await readRoom(code);
       return row ? { status: 200, body: { room: row.state.room, version: row.version } } : { status: 404, body: { error: "No room with that code." } };

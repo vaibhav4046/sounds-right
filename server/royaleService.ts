@@ -10,9 +10,13 @@ import { CATALOG } from '../src/content/catalog';
 
 export interface ApiRequest {
   method: string;
-  query: Record<string, string | undefined>;
+  query: Record<string, string | string[] | undefined>;
   body: unknown;
 }
+
+/** Vercel hands repeated query keys (?code=A&code=B) over as arrays; use the first. */
+export const firstParam = (value: string | string[] | undefined): string =>
+  (Array.isArray(value) ? value[0] : value) ?? '';
 
 export interface ApiResponse {
   status: number;
@@ -221,7 +225,7 @@ async function act(
 export async function handleRoyale(request: ApiRequest): Promise<ApiResponse> {
   try {
     if (request.method === 'GET') {
-      const code = normalizeCode(request.query.code ?? '');
+      const code = normalizeCode(firstParam(request.query.code));
       if (!code) return { status: 400, body: { error: 'Missing room code' } };
       const row = await readRoom(code);
       return row

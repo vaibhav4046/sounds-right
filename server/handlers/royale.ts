@@ -1,7 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { handleRoyale } from '../royaleService';
 
-type VercelRequest = IncomingMessage & { query: Record<string, string | undefined>; body: unknown };
+type VercelRequest = IncomingMessage & {
+  query: Record<string, string | string[] | undefined>;
+  body: unknown;
+};
 
 export default async function handler(req: VercelRequest, res: ServerResponse) {
   const result = await handleRoyale({
