@@ -4,17 +4,20 @@ import { STAMP_LABEL, StarRow } from '../widgets';
 
 export const OUTCOME_COPY: Record<Outcome, { title: string; body: string }> = {
   spread: {
-    title: 'It spread',
+    title: 'It got shared',
     body: 'Leo posted it, so the made-up bits travelled too. It looked real. That is how it happens.',
   },
   fine: { title: 'Fine to post', body: 'Everything in it was real, so posting was fine.' },
-  caught: { title: 'Good catch', body: 'Leo held it back. The made-up bits stopped with him.' },
+  caught: {
+    title: 'You stopped it',
+    body: 'Leo did not post it. The made-up bits stopped with him.',
+  },
   overcautious: {
-    title: 'Careful call',
+    title: 'Safe, but not needed',
     body: 'Everything in it was real, so posting would have been fine. Checking first was still smart.',
   },
   asked: {
-    title: 'Safe move',
+    title: 'Good idea to ask',
     body: 'Asking someone is always a safe choice. Two people check better than one.',
   },
 };
@@ -77,9 +80,10 @@ export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScr
               <span className="stamp pixel" style={{ animationDelay: `${300 + i * 220}ms` }}>
                 {stamp.icon} {stamp.word}
               </span>
-              <p className="stamped__why">
+              <details className="stamped__why">
+                <summary>Why?</summary>
                 {optionFor(fragment.slotId, fragment.optionId)?.explain}
-              </p>
+              </details>
               <SourceLink url={optionFor(fragment.slotId, fragment.optionId)?.source} />
             </li>
           );

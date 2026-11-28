@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import type { Prefs } from '../a11y/prefs';
+import { canSpeak, isSpeaking, speak, stopSpeaking } from '../a11y/speech';
+import { SettingsPanel } from '../game/Panels';
 import type { Mode, Round } from '../../core/types';
 import { Tutorial } from './Tutorial';
 import { Pip3D } from '../pixel/Pip3D';
@@ -9,6 +13,8 @@ import { TownScene } from '../scene/TownScene';
 import { isMotionReduced } from '../a11y/prefs';
 
 interface LandingProps {
+  prefs: Prefs;
+  onPrefs: (patch: Partial<Prefs>) => void;
   progress: Progress;
   rounds: Round[];
   onPlay: (mode?: Mode) => void;
@@ -71,7 +77,18 @@ function ChapterArt({ kind }: { kind: (typeof CHAPTERS)[number]['art'] }) {
   );
 }
 
-export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
+function sectionInView(): HTMLElement | null {
+  const sections = [...document.querySelectorAll<HTMLElement>('main section')];
+  return sections.find((s) => s.getBoundingClientRect().bottom > 120) ?? sections[0] ?? null;
+}
+
+export function Landing({ prefs, onPrefs, progress, rounds, onPlay, onLocker }: LandingProps) {
+  const [isMenuOpen, setMenuOpen] = useState(false);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const readAloud = () => {
+    if (isSpeaking()) return stopSpeaking();
+    speak(sectionInView()?.innerText ?? '', prefs.rate);
+  };
   const rank = rankFor(progress.totalStars).current.title;
 
   return (
@@ -84,7 +101,42 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
           <Pip scale={2} tracking={false} label="" />
           <span className="pixel">Sounds Right?</span>
         </a>
-        <nav aria-label="Main">
+        <div className="header-tools">
+          {canSpeak() && (
+            <button
+              className="btn btn--ghost btn--icon"
+              type="button"
+              onClick={readAloud}
+              aria-label="Read this part aloud"
+            >
+              🔊
+            </button>
+          )}
+          <button
+            className="btn btn--ghost btn--icon"
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label="Settings"
+          >
+            ⚙
+          </button>
+          <button
+            className="btn btn--ghost btn--icon menu-toggle"
+            type="button"
+            aria-expanded={isMenuOpen}
+            aria-controls="main-nav"
+            aria-label="Menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            ☰
+          </button>
+        </div>
+        <nav
+          aria-label="Main"
+          id="main-nav"
+          className={isMenuOpen ? 'is-open' : ''}
+          onClick={() => setMenuOpen(false)}
+        >
           <a href="#tutorial">How to play</a>
           <a href="#pip">Pip</a>
           <a href="#royale">Play online</a>
@@ -310,6 +362,9 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
           <a href="https://github.com/vaibhav4046/sounds-right">Source on GitHub</a> · MIT licence
         </p>
       </footer>
+      {isSettingsOpen && (
+        <SettingsPanel prefs={prefs} onChange={onPrefs} onClose={() => setSettingsOpen(false)} />
+      )}
     </div>
   );
 }

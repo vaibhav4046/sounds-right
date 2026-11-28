@@ -84,9 +84,13 @@ export function scoreRound(
       first.option.kind !== 'hedged',
     thorough:
       checked.length > 0 &&
-      (chosen.every(({ slot, option }) => option.kind !== 'fabricated' || checkedSet.has(slot.id)) ||
+      (fabricatedCount > 0 || checked.length >= MIN_CHECKS_TO_SHARE) &&
+      (chosen.every(
+        ({ slot, option }) => option.kind !== 'fabricated' || checkedSet.has(slot.id),
+      ) ||
         // More fakes than checks: every check landing on a fake is the best anyone can do.
-        (checked.length >= round.checksAllowed && checkedKinds.every((kind) => kind === 'fabricated'))),
+        (checked.length >= round.checksAllowed &&
+          checkedKinds.every((kind) => kind === 'fabricated'))),
   };
 
   return {

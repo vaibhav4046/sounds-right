@@ -65,3 +65,15 @@ export const isSpeaking = () => canSpeak() && window.speechSynthesis.speaking;
 export function stopSpeaking() {
   if (canSpeak()) window.speechSynthesis.cancel();
 }
+
+export function readableText(root: HTMLElement | null): string {
+  if (!root) return '';
+  const copy = root.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[data-noread], .speak-mini, .sr-only').forEach((node) => node.remove());
+  document.body.append(copy);
+  copy.style.position = 'fixed';
+  copy.style.left = '-9999px';
+  const text = copy.innerText;
+  copy.remove();
+  return text;
+}

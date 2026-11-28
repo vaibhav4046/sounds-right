@@ -8,7 +8,7 @@ export const lookOf = (player?: RoyalePlayer) => (player?.look ?? undefined) as 
 export const OUTCOME_LINE = {
   spread: 'posted it',
   fine: 'posted it',
-  caught: 'held it back',
-  overcautious: 'held it back',
+  caught: 'did not post it',
+  overcautious: 'did not post it',
   asked: 'asked someone',
 } as const;

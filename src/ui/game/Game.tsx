@@ -8,7 +8,7 @@ import { outcomeFor, verdictForKind } from '../../core/scoring';
 import { shuffleOptions } from '../../core/shuffle';
 import type { Decision, GameState, Mode, Option, Round } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
-import { canSpeak, isSpeaking, speak, stopSpeaking } from '../a11y/speech';
+import { canSpeak, isSpeaking, readableText, speak, stopSpeaking } from '../a11y/speech';
 import { Pip } from '../pixel/Pip';
 import { PixelSprite } from '../pixel/PixelSprite';
 import { STAR } from '../pixel/sprites';
@@ -171,7 +171,7 @@ export function Game({
       setReading(false);
       return;
     }
-    speak(stageRef.current?.innerText ?? '', prefs.rate, () => setReading(false));
+    speak(readableText(stageRef.current), prefs.rate, () => setReading(false));
     setReading(true);
   };
   const exit = () => {

@@ -162,7 +162,14 @@ export function App() {
           onLocker={openLocker}
         />
       ) : (
-        <Landing progress={progress} rounds={content.rounds} onPlay={play} onLocker={openLocker} />
+        <Landing
+          prefs={prefs}
+          onPrefs={updatePrefs}
+          progress={progress}
+          rounds={content.rounds}
+          onPlay={play}
+          onLocker={openLocker}
+        />
       )}
       {isLockerOpen && (
         <PipLocker

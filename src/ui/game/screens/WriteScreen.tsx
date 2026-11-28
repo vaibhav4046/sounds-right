@@ -47,7 +47,9 @@ export function WriteScreen({ round, state, onPick, onHover, onSpeak }: WriteScr
         </div>
       )}
 
-      <p className="chip pixel">{SLOT_NAMES[slot.type]}</p>
+      <p className="chip pixel" data-noread="">
+        {SLOT_NAMES[slot.type]}
+      </p>
       <h1 className="prompt" tabIndex={-1}>
         {before.trim()}
         <span className="blank">

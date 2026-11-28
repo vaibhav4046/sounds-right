@@ -86,7 +86,7 @@ export function Royale({ rounds, initialCode, onExit }: RoyaleProps) {
         <Waiting room={room} me={me} send={send} message="The Humans are checking…" />
       );
   } else if (room.phase === 'results') {
-    body = <Results room={room} me={me} send={send} />;
+    body = <Results room={room} me={me} send={send} round={round} />;
   } else {
     body = <Podium room={room} me={me} onExit={leave} />;
   }

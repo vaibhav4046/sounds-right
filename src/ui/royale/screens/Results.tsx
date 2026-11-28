@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { articleFromPicks } from '../../../core/article';
+import type { Round } from '../../../core/types';
+import { STAMP_LABEL } from '../../game/widgets';
 import { POINTS, standings, type RoyaleState } from '../../../core/royale';
 import { playSfx } from '../../a11y/sound';
 import { Pip } from '../../pixel/Pip';
@@ -9,11 +12,15 @@ export function Results({
   room,
   me,
   send,
+  round,
 }: {
   room: RoyaleState;
   me: string;
   send: (move: Move) => void;
+  round?: Round;
 }) {
+  const articleOwner = room.roles[me] === 'ai' ? me : room.assignments[me];
+  const picks = articleOwner ? room.articles[articleOwner] : undefined;
   const ranking = standings(room);
   const mine = room.verdicts[me];
   const checkedMine = Object.entries(room.verdicts).filter(
@@ -52,6 +59,21 @@ export function Results({
           </p>
         )}
       </div>
+      {round && picks && (
+        <ul className="stamped" aria-label="What was real in the article">
+          {articleFromPicks(round, picks).map((fragment) => {
+            const stamp = STAMP_LABEL[fragment.kind];
+            return (
+              <li key={fragment.slotId} className={`stamped__item tone-${stamp.tone}`}>
+                <p className="stamped__sentence">{fragment.sentence}</p>
+                <span className="stamp pixel">
+                  {stamp.icon} {stamp.word}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <ol className="leaderboard">
         {ranking.slice(0, 12).map((player, i) => (
           <li

@@ -65,7 +65,7 @@ export function HumanCheck({
         </ul>
         <ul className="rule-of-thumb">
           <li>
-            🔍 Found something made up? <strong>Hold</strong>
+            🔍 Found something made up? <strong>Hold</strong> (don't post)
           </li>
           <li>
             ✅ Two or more checks, all found? <strong>Post</strong>
@@ -80,7 +80,7 @@ export function HumanCheck({
           📤 Post it
         </button>
         <button className="btn btn--sky" type="button" onClick={() => onSubmit(checked, 'hold')}>
-          ✋ Hold
+          ✋ Hold (don't post yet)
         </button>
         <button className="btn btn--mint" type="button" onClick={() => onSubmit(checked, 'ask')}>
           🙋 Ask someone

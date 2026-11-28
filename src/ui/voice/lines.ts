@@ -21,7 +21,7 @@ export const VOICE_LINES: Record<string, VoiceLine> = {
   'leo-check': { speaker: 'leo', text: 'Before I post it... which bits should I check?' },
   'outcome-spread': {
     speaker: 'guide',
-    text: 'It spread. Leo posted it, so the made-up bits travelled too. It looked real. That is how it happens.',
+    text: 'It got shared. Leo posted it, so the made-up bits travelled too. It looked real. That is how it happens.',
   },
   'outcome-fine': {
     speaker: 'guide',
@@ -29,15 +29,15 @@ export const VOICE_LINES: Record<string, VoiceLine> = {
   },
   'outcome-caught': {
     speaker: 'guide',
-    text: 'Good catch. Leo held it back. The made-up bits stopped with him.',
+    text: 'You stopped it. Leo did not post it. The made-up bits stopped with him.',
   },
   'outcome-overcautious': {
     speaker: 'guide',
-    text: 'Careful call. Everything in it was real, so posting would have been fine. Checking first was still smart.',
+    text: 'Safe, but not needed. Everything in it was real, so posting would have been fine. Checking first was still smart.',
   },
   'outcome-asked': {
     speaker: 'guide',
-    text: 'Safe move. Asking someone is a good choice when you are not sure. Two people check better than one.',
+    text: 'Good idea to ask. Asking someone is a good choice when you are not sure. Two people check better than one.',
   },
   'guide-ten': {
     speaker: 'guide',

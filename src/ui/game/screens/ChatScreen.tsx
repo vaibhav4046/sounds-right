@@ -83,17 +83,20 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
               );
             })}
           </ul>
-          <ul className="rule-of-thumb" aria-label="Leo's rule of thumb">
-            <li>
-              🔍 Found something made up? <strong>Hold</strong>
-            </li>
-            <li>
-              ✅ Two or more checks, all found? <strong>Post</strong>
-            </li>
-            <li>
-              ❓ Still not sure? <strong>Ask someone</strong>
-            </li>
-          </ul>
+          <details className="rule-of-thumb" open={showTip}>
+            <summary>Leo&apos;s rule of thumb</summary>
+            <ul>
+              <li>
+                🔍 Found something made up? <strong>Hold</strong> (don't post)
+              </li>
+              <li>
+                ✅ Two or more checks, all found? <strong>Post</strong>
+              </li>
+              <li>
+                ❓ Still not sure? <strong>Ask someone</strong>
+              </li>
+            </ul>
+          </details>
         </div>
       </div>
 
@@ -102,7 +105,7 @@ export function ChatScreen({ round, state, showTip, onCheck, onDecide }: ChatScr
           📤 Post it
         </button>
         <button className="btn btn--sky" type="button" onClick={() => onDecide('hold')}>
-          ✋ Hold
+          ✋ Hold (don't post yet)
         </button>
         <button className="btn btn--mint" type="button" onClick={() => onDecide('ask')}>
           🙋 Ask someone
