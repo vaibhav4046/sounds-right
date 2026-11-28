@@ -60,6 +60,10 @@ describe('the schema rejects bad content', () => {
     expect(rejects((r) => r.slots.pop())).toThrow(ContentError);
   });
 
+  it('one allowed check', () => {
+    expect(rejects((r) => (r.checksAllowed = 1))).toThrow(ContentError);
+  });
+
   it('a slot with nothing made up', () => {
     expect(rejects((r) => (r.slots[1].options = r.slots[1].options.slice(1)))).toThrow(/made-up/);
   });
