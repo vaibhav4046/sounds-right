@@ -75,14 +75,14 @@ export function Home({
             placeholder="ABC12"
             onChange={(event) => setCode(event.target.value)}
           />
-          <button className="btn btn--mint" type="submit" disabled={!valid || busy}>
-            Join
-          </button>
           {error?.from === 'join' && (
             <p className="royale-error" role="alert">
               {error.message}
             </p>
           )}
+          <button className="btn btn--mint" type="submit" disabled={!valid || busy}>
+            Join
+          </button>
         </form>
         <div className="royale-card royale-card--host">
           <h2 className="pixel">Host a room</h2>
