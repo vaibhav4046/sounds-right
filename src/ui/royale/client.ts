@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RoyaleState } from '../../core/royale';
+import type { PipLook } from '../../core/avatar';
+
+export interface Seat {
+  code: string;
+  playerId: string;
+  token: string;
+}
+
+const SEAT_KEY = 'sr:seat';
+const POLL_MS = 1500;
+
+export class RoyaleError extends Error {}
+
+async function call<T>(body?: unknown, code?: string): Promise<T> {
+  const response = await fetch(
+    body ? '/api/royale' : `/api/royale?code=${encodeURIComponent(code ?? '')}`,
+    {
+      method: body ? 'POST' : 'GET',
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    },
+  );
+  const json = (await response.json().catch(() => ({}))) as T & { error?: string };
+  if (!response.ok) throw new RoyaleError(json.error ?? 'Could not reach the game server.');
+  return json;
+}
+
+export function loadSeat(): Seat | null {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(SEAT_KEY) ?? 'null') as Seat | null;
+    return raw && typeof raw.code === 'string' && typeof raw.token === 'string' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSeat(seat: Seat | null) {
+  try {
+    if (seat) sessionStorage.setItem(SEAT_KEY, JSON.stringify(seat));
+    else sessionStorage.removeItem(SEAT_KEY);
+  } catch {
+    return;
+  }
+}
+
+type Joined = Seat & { room: RoyaleState };
+
+export async function hostRoom(look: PipLook, roundCount: number): Promise<Joined> {
+  const joined = await call<Joined>({ action: 'create', look, roundCount });
+  saveSeat({ code: joined.code, playerId: joined.playerId, token: joined.token });
+  return joined;
+}
+
+export async function joinRoom(code: string, look: PipLook): Promise<Joined> {
+  const joined = await call<Joined>({ action: 'join', code, look });
+  saveSeat({ code: joined.code, playerId: joined.playerId, token: joined.token });
+  return joined;
+}
+
+export type Move =
+  | { type: 'start' | 'next' | 'leave' }
+  | { type: 'article'; picks: Record<string, string> }
+  | { type: 'verdict'; checked: string[]; decision: 'share' | 'hold' | 'ask' };
+
+export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
+  const [room, setRoom] = useState<RoyaleState | null>(initial);
+  const [error, setError] = useState<string | null>(null);
+  const versionRef = useRef(-1);
+
+  const refresh = useCallback(async () => {
+    if (!seat) return;
+    try {
+      const { room: next, version } = await call<{ room: RoyaleState; version: number }>(
+        undefined,
+        seat.code,
+      );
+      if (version >= versionRef.current) {
+        versionRef.current = version;
+        setRoom(next);
+      }
+      setError(null);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Connection lost');
+    }
+  }, [seat]);
+
+  useEffect(() => {
+    if (!seat) return;
+    void refresh();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [seat, refresh]);
+
+  const send = useCallback(
+    async (move: Move) => {
+      if (!seat) return;
+      try {
+        const { room: next } = await call<{ room: RoyaleState }>({ action: 'act', ...seat, move });
+        setRoom(next);
+        if (move.type === 'leave') saveSeat(null);
+        void refresh();
+      } catch (problem) {
+        setError(problem instanceof Error ? problem.message : 'That move did not go through');
+      }
+    },
+    [seat, refresh],
+  );
+
+  return { room, error, send, refresh };
+}
+
+export function forgetSeat() {
+  saveSeat(null);
+}

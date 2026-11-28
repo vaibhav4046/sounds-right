@@ -1,0 +1,359 @@
+.game,
+.royale {
+  position: relative;
+  isolation: isolate;
+}
+
+.game__bg,
+.royale__bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  filter: saturate(1.2);
+}
+
+.game__veil,
+.royale__veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 20% 0%, rgb(155 123 255 / 0.45), transparent 55%),
+    radial-gradient(ellipse at 90% 20%, rgb(255 107 122 / 0.35), transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgb(56 214 194 / 0.35), transparent 55%),
+    linear-gradient(180deg, rgb(18 12 38 / 0.82), rgb(29 19 64 / 0.9));
+  background-size: 160% 160%;
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+
+:root[data-easy='true'] .game__veil,
+:root[data-easy='true'] .royale__veil {
+  background: rgb(255 248 231 / 0.94);
+}
+
+@keyframes aurora {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+.game {
+  background-image: none;
+  background-color: transparent;
+}
+
+.mode-card--online {
+  background: linear-gradient(135deg, var(--gold), var(--coral));
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.online-strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(40px, 6vw, 72px) clamp(16px, 6vw, 96px);
+  background: linear-gradient(110deg, #ff7a59, #b8436e 45%, #4f3bb8);
+  border-top: var(--px) solid #000;
+}
+
+.online-strip h2 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.online-strip p {
+  max-width: 60ch;
+  font-weight: 700;
+}
+
+.royale {
+  min-height: 100dvh;
+}
+
+.royale__stage {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px) clamp(12px, 3vw, 28px) 64px;
+  animation: enter 380ms var(--ease-out);
+  overflow-x: clip;
+}
+
+.royale-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.royale-me .pip {
+  width: 36px;
+  height: auto;
+}
+
+.royale-home {
+  display: grid;
+  gap: 28px;
+}
+
+.royale-home__hero {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  justify-items: center;
+}
+
+.royale-title {
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  line-height: 0.9;
+  background: linear-gradient(90deg, var(--gold), var(--coral), var(--violet), var(--teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.royale-lede {
+  max-width: 52ch;
+  font-size: 1.15em;
+}
+
+.royale-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+
+.royale-card {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: var(--px) solid #000;
+  box-shadow: 0 8px 0 #000;
+  color: var(--ink);
+}
+
+.royale-card h2 {
+  font-size: 1.8rem;
+}
+
+.royale-card--join {
+  background: var(--sky);
+}
+
+.royale-card--host {
+  background: var(--mint);
+}
+
+.royale-card input[type='range'] {
+  accent-color: var(--ink);
+}
+
+.royale-error {
+  max-width: 1100px;
+  margin: 12px auto;
+  padding: 10px 14px;
+  background: var(--madeup);
+  color: var(--ink);
+  border: 3px solid #000;
+  font-weight: 700;
+}
+
+.royale-safe,
+.royale-tip {
+  color: var(--muted);
+  text-align: center;
+}
+
+.royale-tip {
+  text-align: left;
+  color: var(--gold);
+}
+
+.lobby {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.lobby__join {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.lobby__code {
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  letter-spacing: 0.15em;
+  color: var(--gold);
+}
+
+.qr {
+  max-width: 100%;
+  height: auto;
+  border: var(--px) solid #000;
+}
+
+.lobby__players {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.lobby__wait {
+  font-weight: 700;
+  color: var(--muted);
+  animation: pulse 1.6s steps(2) infinite;
+}
+
+.player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  background: var(--surface);
+  border: 3px solid #000;
+  animation: badge-in 420ms var(--ease-pop) both;
+}
+
+.player-chips li.is-me {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.player-chips .pip,
+.leaderboard .pip {
+  width: 34px;
+  height: auto;
+}
+
+.waiting {
+  justify-items: center;
+  text-align: center;
+}
+
+.results__me {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+}
+
+.results__points {
+  font-size: 3rem;
+  color: var(--mint);
+}
+
+.leaderboard {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard li {
+  display: grid;
+  grid-template-columns: 32px 40px 1fr auto 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 3px solid #000;
+  animation: enter 360ms var(--ease-out) both;
+}
+
+.leaderboard li.is-me {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.leaderboard__delta {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.leaderboard li.is-me .leaderboard__delta {
+  color: var(--ink);
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 12px;
+  max-width: 680px;
+}
+
+.podium__spot {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.podium__spot .pip {
+  width: min(120px, 100%);
+  height: auto;
+  animation: hop 900ms var(--ease-pop) infinite;
+}
+
+.podium__name {
+  font-weight: 700;
+}
+
+.podium__block {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: var(--px) solid #000;
+  font-size: 2.4rem;
+  color: var(--ink);
+}
+
+.podium__spot--1 .podium__block {
+  height: 150px;
+  background: var(--gold);
+}
+
+.podium__spot--0 .podium__block {
+  height: 110px;
+  background: #d8dde8;
+}
+
+.podium__spot--2 .podium__block {
+  height: 80px;
+  background: #e8a26b;
+}
+
+@media (max-width: 760px) {
+  .lobby,
+  .online-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .leaderboard li {
+    grid-template-columns: 26px 34px 1fr auto 44px;
+    gap: 6px;
+  }
+
+  .royale-me {
+    font-size: 0.85rem;
+  }
+}

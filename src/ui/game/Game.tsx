@@ -21,6 +21,7 @@ import { OUTCOME_COPY, RevealScreen } from './screens/RevealScreen';
 import { ArticleScreen, IntroScreen, ModeSelect } from './screens/StoryScreens';
 import { WriteScreen } from './screens/WriteScreen';
 import { VERDICT_LABEL } from './widgets';
+import { TownScene } from '../scene/TownScene';
 import { playLine, stopLine } from '../a11y/voice';
 import { lineText } from '../voice/lines';
 import { playSfx } from '../a11y/sound';
@@ -239,6 +240,8 @@ export function Game({
 
   return (
     <div className={`game phase-${state.phase}`}>
+      <TownScene className="game__bg" />
+      <div className="game__veil" aria-hidden="true" />
       <header className="game-bar">
         <button className="btn btn--ghost btn--icon" type="button" onClick={exit} aria-label="Home">
           ⌂

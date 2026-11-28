@@ -9,6 +9,7 @@ import './ui/styles/base.css';
 import './ui/styles/landing.css';
 import './ui/styles/game.css';
 import './ui/styles/extras.css';
+import './ui/styles/royale.css';
 import { applyPrefs, loadPrefs } from './ui/a11y/prefs';
 import { App } from './ui/App';
 

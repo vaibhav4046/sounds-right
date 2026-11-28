@@ -87,6 +87,7 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
         <nav aria-label="Main">
           <a href="#tutorial">How to play</a>
           <a href="#pip">Pip</a>
+          <a href="#royale">Play online</a>
           <a href="#teachers">For teachers</a>
           <button className="btn btn--mint" type="button" onClick={() => onPlay()}>
             Play
@@ -160,6 +161,21 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="online-strip" aria-labelledby="online-title">
+          <div>
+            <p className="kicker pixel">New · online</p>
+            <h2 id="online-title">AI vs Humans</h2>
+            <p>
+              Host a room, everyone scans the QR code. Some players become AIs and write convincing
+              articles. The rest are Humans who check before they post. Roles swap every round. Live
+              leaderboard, podium, any phone or laptop.
+            </p>
+          </div>
+          <a className="btn btn--big" href="#royale">
+            Play online
+          </a>
         </section>
 
         <section className="pip-lab" id="pip" aria-labelledby="pip-title">

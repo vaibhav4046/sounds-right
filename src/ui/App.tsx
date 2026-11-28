@@ -6,6 +6,7 @@ import type { Mode, Round } from '../core/types';
 import { usePrefs } from './a11y/prefs';
 import { Game } from './game/Game';
 import { Landing } from './landing/Landing';
+import { Royale } from './royale/Royale';
 import { Pip } from './pixel/Pip';
 import { loadProgress, readStore, writeStore } from './storage';
 import { PipLocker } from './game/PipLocker';
@@ -30,7 +31,14 @@ function tryLoad(): Loaded {
 
 const LOOK_KEY = 'sr:pip';
 
-const isPlayHash = () => window.location.hash.startsWith('#play');
+type View = 'landing' | 'play' | 'royale';
+const viewFromHash = (): View =>
+  window.location.hash.startsWith('#royale')
+    ? 'royale'
+    : window.location.hash.startsWith('#play')
+      ? 'play'
+      : 'landing';
+const royaleCodeFromHash = () => window.location.hash.match(/^#royale\/([A-Za-z0-9]+)/)?.[1] ?? '';
 const classFromHash = () =>
   normalizeCode(window.location.hash.match(/^#play\/class\/([A-Za-z0-9]+)/)?.[1] ?? '');
 
@@ -38,7 +46,8 @@ export function App() {
   const content = useMemo(tryLoad, []);
   const [prefs, updatePrefs] = usePrefs();
   const [progress, setProgress] = useState<Progress>(loadProgress);
-  const [isPlaying, setPlaying] = useState(isPlayHash);
+  const [view, setView] = useState<View>(viewFromHash);
+  const isPlaying = view === 'play';
   const [startMode, setStartMode] = useState<Mode | null>(null);
   const [startClass] = useState(classFromHash);
   const [look, setLook] = useState<PipLook>(() =>
@@ -55,7 +64,7 @@ export function App() {
   const openLocker = useCallback(() => setLockerOpen(true), []);
 
   useEffect(() => {
-    const onHash = () => setPlaying(isPlayHash());
+    const onHash = () => setView(viewFromHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -63,14 +72,14 @@ export function App() {
   const play = (mode?: Mode) => {
     setStartMode(mode ?? null);
     window.location.hash = 'play';
-    setPlaying(true);
+    setView('play');
     window.scrollTo({ top: 0 });
   };
 
   const exit = useCallback(() => {
     setStartMode(null);
     history.pushState(null, '', window.location.pathname);
-    setPlaying(false);
+    setView('landing');
   }, []);
 
   if (content.error !== null) {
@@ -86,7 +95,9 @@ export function App() {
 
   return (
     <PipLookContext.Provider value={look}>
-      {isPlaying ? (
+      {view === 'royale' ? (
+        <Royale rounds={content.rounds} initialCode={royaleCodeFromHash()} onExit={exit} />
+      ) : isPlaying ? (
         <Game
           key={startMode ?? 'menu'}
           rounds={content.rounds}

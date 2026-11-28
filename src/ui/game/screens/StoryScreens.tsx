@@ -94,6 +94,10 @@ export function ModeSelect({
           </span>
           <span>{isDailyDone ? 'Done today. Play again?' : dailyTopic}</span>
         </button>
+        <a className="mode-card mode-card--online" href="#royale">
+          <span className="pixel mode-card__name">Online</span>
+          <span>AI vs Humans · QR code · any device</span>
+        </a>
         <ClassCard onJoin={(code) => onStart('story', code)} />
         <button className="mode-card mode-card--locker" type="button" onClick={onLocker}>
           <span className="pixel mode-card__name">Pip’s locker</span>
