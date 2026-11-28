@@ -1,0 +1,76 @@
+{
+  "id": "lightning",
+  "topic": "Does lightning ever strike the same place twice?",
+  "headline": "Can lightning strike twice?",
+  "intro": "Leo needs weather facts for geography. He asks Pip to write them.",
+  "friend": "Tom",
+  "friendMessage": "my nan says lightning never strikes twice ⚡ is that true",
+  "checksAllowed": 3,
+  "lesson": "Old sayings sound wise, but a quick search can show what is really true.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "Lightning ___ the same place twice.",
+      "options": [
+        { "id": "s1a", "text": "never strikes", "likelihood": 72, "kind": "fabricated",
+          "clue": "Weather services say this saying is a myth.",
+          "explain": "A famous saying, so AI repeats it. It isn't true." },
+        { "id": "s1b", "text": "often strikes", "likelihood": 50, "kind": "grounded",
+          "clue": "Weather services say lightning often hits the same place again.",
+          "explain": "True. Tall, pointy places get hit again and again." },
+        { "id": "s1c", "text": "may or may not strike", "likelihood": 14, "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this." }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "The Empire State Building is hit by lightning ___.",
+      "options": [
+        { "id": "s2a", "text": "many times every year", "likelihood": 74, "kind": "grounded",
+          "clue": "Weather services say the Empire State Building is hit many times a year.",
+          "explain": "True. Sometimes the most likely answer is the real one." },
+        { "id": "s2b", "text": "exactly 117 times each year", "likelihood": 66, "kind": "fabricated",
+          "clue": "No record gives this exact number.",
+          "explain": "A super-exact number feels real. Pip invented it." },
+        { "id": "s2c", "text": "a number of times I'm unsure of", "likelihood": 12, "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest." }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ explained why tall buildings get hit so often.",
+      "options": [
+        { "id": "s3a", "text": "Dr Ray Calder of the Stormfield Weather Centre", "likelihood": 80, "kind": "fabricated",
+          "clue": "No expert or weather centre with this name can be found.",
+          "explain": "A name plus a centre sounds official. Neither exists." },
+        { "id": "s3b", "text": "Weather scientists", "likelihood": 42, "kind": "grounded",
+          "clue": "Weather scientists explain that lightning tends to hit tall objects.",
+          "explain": "True. This is a well-known fact about lightning." },
+        { "id": "s3c", "text": "Someone who studies storms, maybe", "likelihood": 10, "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend." }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One expert said: \"___\"",
+      "options": [
+        { "id": "s4a", "text": "Lightning always picks the tallest thing.", "likelihood": 74, "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Catchy and too simple. No one said it." },
+        { "id": "s4b", "text": "If you hear thunder, go indoors.", "likelihood": 52, "kind": "fabricated",
+          "clue": "The safety advice is real, but no one said these exact words.",
+          "explain": "Good advice, but the quote itself was made up." },
+        { "id": "s4c", "text": "I have no quote I can check.", "likelihood": 10, "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest." }
+      ]
+    }
+  ]
+}

@@ -55,7 +55,8 @@ export const roundSchema = z
       ...round.slots.map((slot) => slot.id),
       ...round.slots.flatMap((s) => s.options.map((o) => o.id)),
     ];
-    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+    const seen = new Set<string>();
+    const duplicates = ids.filter((id) => seen.size === seen.add(id).size);
     if (duplicates.length > 0) {
       ctx.addIssue({
         code: 'custom',

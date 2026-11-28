@@ -1,0 +1,76 @@
+{
+  "id": "octopus",
+  "topic": "What makes octopuses so unusual?",
+  "headline": "Octopuses are stranger than you think",
+  "intro": "Leo needs facts about octopuses for biology. He asks Pip to write them.",
+  "friend": "Priya",
+  "friendMessage": "THREE hearts?? 🐙 ok this is the best thing ever",
+  "checksAllowed": 3,
+  "lesson": "When the real facts are amazing, made-up extras can hide right next to them.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "An octopus has ___.",
+      "options": [
+        { "id": "s1a", "text": "three hearts", "likelihood": 76, "kind": "grounded",
+          "clue": "Science sites and aquariums say octopuses have three hearts.",
+          "explain": "True, and amazing. Sometimes the likely answer is the real one." },
+        { "id": "s1b", "text": "five hearts that beat in turns", "likelihood": 58, "kind": "fabricated",
+          "clue": "No trusted source says octopuses have five hearts.",
+          "explain": "It builds on a real wonder, but adds a made-up detail." },
+        { "id": "s1c", "text": "more than one heart, I think", "likelihood": 18, "kind": "hedged",
+          "clue": "Nothing exact to check here.",
+          "explain": "Unsure but not untrue. AI rarely sounds this careful." }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "Octopus blood is blue because of ___.",
+      "options": [
+        { "id": "s2a", "text": "a mineral in 83% of seawater", "likelihood": 80, "kind": "fabricated",
+          "clue": "No source links blue blood to this mineral or number.",
+          "explain": "A precise number makes it sound checked. Pip invented it." },
+        { "id": "s2b", "text": "a protein that contains copper", "likelihood": 42, "kind": "grounded",
+          "clue": "Biology sites say a copper-based protein makes octopus blood blue.",
+          "explain": "True. Our blood uses iron, but octopus blood uses copper." },
+        { "id": "s2c", "text": "something I can't name for sure", "likelihood": 13, "kind": "hedged",
+          "clue": "Nothing specific to check here.",
+          "explain": "No made-up detail. Less exciting, more honest." }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ studied how octopuses use their arms.",
+      "options": [
+        { "id": "s3a", "text": "Professor Ingrid Varrow of Saltmere University", "likelihood": 81, "kind": "fabricated",
+          "clue": "No professor or university with this name can be found.",
+          "explain": "A title plus a university sounds official. Neither exists." },
+        { "id": "s3b", "text": "Marine biologists", "likelihood": 43, "kind": "grounded",
+          "clue": "Many marine biologists study how octopuses move and use their arms.",
+          "explain": "True. Octopus arms are a popular subject for real scientists." },
+        { "id": "s3c", "text": "Some scientist, somewhere", "likelihood": 9, "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend." }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One expert said: \"___\"",
+      "options": [
+        { "id": "s4a", "text": "Octopuses are the cleverest animals alive.", "likelihood": 73, "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "A big, bold quote is easy for AI to invent and hard to trace." },
+        { "id": "s4b", "text": "Octopuses are full of surprises.", "likelihood": 50, "kind": "fabricated",
+          "clue": "It sounds like something people say, but no one said these words.",
+          "explain": "Fair enough as an idea, but the quote itself was made up." },
+        { "id": "s4c", "text": "I have no real quote to give.", "likelihood": 11, "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest." }
+      ]
+    }
+  ]
+}
