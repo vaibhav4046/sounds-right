@@ -261,6 +261,21 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
             <p className="kicker pixel">For teachers</p>
             <h2 id="teachers-title">Built for a 30 to 60 minute lesson</h2>
           </div>
+          <ol className="run-sheet">
+            <li>
+              <strong>5 min</strong> Everyone tries the 60-second tutorial on this page.
+            </li>
+            <li>
+              <strong>15 min</strong> Pupils play Story (4 rounds) or a class code.
+            </li>
+            <li>
+              <strong>15 min</strong> Play Online: host a room on the board, pupils scan the QR
+              code.
+            </li>
+            <li>
+              <strong>10 min</strong> Talk: which claims fooled you, and how did you check?
+            </li>
+          </ol>
           <ul className="facts">
             <li>
               <strong className="pixel">6 min</strong>

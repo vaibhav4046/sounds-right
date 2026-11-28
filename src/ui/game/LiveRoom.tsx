@@ -89,7 +89,7 @@ export function LiveBoard({ code, me, board }: LiveBoardProps) {
     <section className="live-board panel" aria-labelledby="live-title">
       <div className="live-board__head">
         <h2 id="live-title" className="pixel">
-          Live room {code}
+          Same-device room {code}
         </h2>
         <span className="live-dot" aria-hidden="true" />
       </div>
@@ -110,7 +110,8 @@ export function LiveBoard({ code, me, board }: LiveBoardProps) {
         Sandbox: open another player
       </button>
       <p className="live-board__note">
-        Players on this device join live. Names are random, so no real names are shared.
+        Shows players on this device only. For a whole class on different devices, use Online (AI vs
+        Humans). Names are random.
       </p>
     </section>
   );

@@ -28,7 +28,7 @@ function ClassCard({ onJoin }: { onJoin: (code: string) => void }) {
   return (
     <form className="mode-card mode-card--class" onSubmit={join}>
       <span className="pixel mode-card__name">Class</span>
-      <label htmlFor="class-code">Type your class code</label>
+      <label htmlFor="class-code">Type your class code (everyone gets the same rounds)</label>
       <span className="class-row">
         <input
           id="class-code"

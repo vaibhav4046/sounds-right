@@ -45,7 +45,13 @@ interface RevealScreenProps {
 
 export function RevealScreen({ round, picks, result, isLast, onNext }: RevealScreenProps) {
   const article = articleFromPicks(round, picks);
-  const copy = OUTCOME_COPY[result.outcome];
+  const copy =
+    result.checkedSlotIds.length === 0
+      ? {
+          title: 'Decided without checking',
+          body: 'Next time, check a number, a name or a quote before you choose.',
+        }
+      : OUTCOME_COPY[result.outcome];
   const optionFor = (slotId: string, optionId: string) =>
     round.slots.find((s) => s.id === slotId)?.options.find((o) => o.id === optionId);
 

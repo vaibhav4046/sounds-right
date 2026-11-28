@@ -23,7 +23,7 @@ export function Lobby({
         <p className="lobby__code pixel" aria-label={`Room code ${room.code.split('').join(' ')}`}>
           {room.code}
         </p>
-        <QrCode text={link} />
+        {isHost && <QrCode text={link} />}
         <button
           className="link-button link-button--light"
           type="button"

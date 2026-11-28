@@ -556,3 +556,43 @@
   background: var(--ink);
   color: var(--teal);
 }
+
+.run-sheet {
+  display: grid;
+  gap: 8px;
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding-left: 1.4em;
+  font-size: 1.05em;
+}
+
+.run-sheet strong {
+  display: inline-block;
+  min-width: 4.5em;
+  color: var(--gold);
+}
+
+.screen--chat .decide {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 12px 0;
+  background: linear-gradient(transparent, var(--bg) 30%);
+}
+
+:root[data-easy='true'] .landing {
+  --bg: #1d1340;
+  --surface: #2c1d5c;
+  --surface-2: #40297a;
+  --text: #f7f2ff;
+  --muted: #c3b8e8;
+  --accent: #ffcf4a;
+  --accent-ink: #120c26;
+  --bar: #9b7bff;
+  --focus: #ffe066;
+  color: var(--text);
+}
+
+:root[data-easy='true'] .landing .paper {
+  background: var(--paper);
+}
