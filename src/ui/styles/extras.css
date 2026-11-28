@@ -542,31 +542,6 @@
   transform: none;
 }
 
-.game-bar__title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 520px) {
-  .game-bar {
-    gap: 6px;
-    padding-inline: 8px;
-  }
-
-  .game-bar .btn--icon {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 4px;
-    font-size: 1.1rem;
-  }
-
-  .game-bar__title {
-    font-size: 1rem;
-  }
-}
-
 .tutorial__body:focus {
   outline: none;
 }

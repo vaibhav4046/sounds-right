@@ -16,9 +16,10 @@ export function Results({
 }) {
   const ranking = standings(room);
   const mine = room.verdicts[me];
-  const fooled = Object.entries(room.verdicts).filter(
-    ([human, v]) => room.assignments[human] === me && v.outcome === 'spread',
-  ).length;
+  const checkedMine = Object.entries(room.verdicts).filter(
+    ([human]) => room.assignments[human] === me,
+  );
+  const fooled = checkedMine.filter(([, v]) => v.outcome === 'spread').length;
   const role = room.roles[me];
   const isLast = room.round + 1 >= room.roundCount;
   useEffect(() => {
@@ -36,7 +37,13 @@ export function Results({
             {mine.stars === 1 ? '' : 's'} ({mine.stars} × {POINTS.star}).
           </p>
         )}
-        {role === 'ai' && (
+        {role === 'human' && !mine && (
+          <p>The round moved on before you decided, so there were no stars this time.</p>
+        )}
+        {role === 'ai' && checkedMine.length === 0 && (
+          <p>No Human got to check your article this round.</p>
+        )}
+        {role === 'ai' && checkedMine.length > 0 && (
           <p>
             As an AI you fooled {fooled} Human{fooled === 1 ? '' : 's'}.{' '}
             {fooled > 0

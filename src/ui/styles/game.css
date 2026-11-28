@@ -1,6 +1,8 @@
 .game {
   min-height: 100dvh;
   display: grid;
+  /* minmax(0, 1fr), not auto: one wide child must not stretch the page past the phone. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   background-color: var(--bg);
   background-image: linear-gradient(rgb(255 255 255 / 0.035) 2px, transparent 2px),
@@ -994,14 +996,23 @@
 
 @media (max-width: 860px) {
   .game-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pip-dock {
     position: static;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
     align-items: center;
+  }
+
+  .pip-dock > * {
+    min-width: 0;
+  }
+
+  /* The class-room leaderboard gets its own row instead of squeezing Pip's speech bubble. */
+  .pip-dock > .live-board {
+    grid-column: 1 / -1;
   }
 
   .pip-dock .pip {
@@ -1048,4 +1059,17 @@
   color: #2c4fb5;
   font-weight: 700;
   font-size: 0.9em;
+}
+
+/* Easy-read: gold on cream fails contrast, so round chips use the body text colour. */
+:root[data-easy='true'] .chip {
+  color: var(--text);
+}
+
+/* In the pixel font 2, 3 and 6 read as 8 and Z reads as 2. Codes are data pupils copy,
+   so they always use the hyperlegible face; Easy-read switches every pixel label too. */
+.pixel.class-input,
+.pixel.lobby__code,
+:root[data-easy='true'] .pixel {
+  font-family: var(--font-body);
 }

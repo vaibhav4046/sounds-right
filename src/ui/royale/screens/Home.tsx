@@ -16,10 +16,10 @@ export function Home({
   const [code, setCode] = useState(initialCode);
   const [rounds, setRounds] = useState(3);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ from: 'join' | 'host'; message: string } | null>(null);
   const valid = normalizeCode(code);
 
-  const run = async (task: () => Promise<Seat & { room: RoyaleState }>) => {
+  const run = async (from: 'join' | 'host', task: () => Promise<Seat & { room: RoyaleState }>) => {
     setBusy(true);
     setError(null);
     try {
@@ -27,9 +27,11 @@ export function Home({
       playSfx('unlock');
       onSeat(joined, joined.room);
     } catch (problem) {
-      setError(
-        problem instanceof RoyaleError ? problem.message : 'Could not reach the game server.',
-      );
+      setError({
+        from,
+        message:
+          problem instanceof RoyaleError ? problem.message : 'Could not reach the game server.',
+      });
     } finally {
       setBusy(false);
     }
@@ -40,7 +42,7 @@ export function Home({
   useEffect(() => {
     if (autoJoined.current || !initialCode || !normalizeCode(initialCode)) return;
     autoJoined.current = true;
-    void run(() => joinRoom(initialCode, look));
+    void run('join', () => joinRoom(initialCode, look));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -59,7 +61,7 @@ export function Home({
           className="royale-card royale-card--join"
           onSubmit={(event) => {
             event.preventDefault();
-            if (valid) void run(() => joinRoom(valid, look));
+            if (valid) void run('join', () => joinRoom(valid, look));
           }}
         >
           <h2 className="pixel">Join a room</h2>
@@ -76,6 +78,11 @@ export function Home({
           <button className="btn btn--mint" type="submit" disabled={!valid || busy}>
             Join
           </button>
+          {error?.from === 'join' && (
+            <p className="royale-error" role="alert">
+              {error.message}
+            </p>
+          )}
         </form>
         <div className="royale-card royale-card--host">
           <h2 className="pixel">Host a room</h2>
@@ -92,17 +99,17 @@ export function Home({
             className="btn"
             type="button"
             disabled={busy}
-            onClick={() => run(() => hostRoom(look, rounds))}
+            onClick={() => run('host', () => hostRoom(look, rounds))}
           >
             Create room
           </button>
+          {error?.from === 'host' && (
+            <p className="royale-error" role="alert">
+              {error.message}
+            </p>
+          )}
         </div>
       </div>
-      {error && (
-        <p className="royale-error" role="alert">
-          {error}
-        </p>
-      )}
       <p className="royale-safe">
         Everyone gets a random nickname. No real names, no accounts. Rooms close after 6 hours.
       </p>

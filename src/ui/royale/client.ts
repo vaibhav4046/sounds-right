@@ -31,14 +31,15 @@ export function warmUp() {
   void fetch('/api/royale?code=WAKE').catch(() => undefined);
 }
 
-async function call<T>(body?: unknown, code?: string): Promise<T> {
+async function call<T>(body?: unknown, code?: string, since = -1): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new RoyaleError(
       'You are offline. Story, Daily and Class modes still work without internet.',
     );
   }
+  const query = `code=${encodeURIComponent(code ?? '')}${since >= 0 ? `&since=${since}` : ''}`;
   const response = await fetchWithRetry(
-    body ? '/api/royale' : `/api/royale?code=${encodeURIComponent(code ?? '')}`,
+    body ? '/api/royale' : `/api/royale?${query}`,
     {
       method: body ? 'POST' : 'GET',
       headers: body ? { 'content-type': 'application/json' } : undefined,
@@ -99,11 +100,14 @@ export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
   const refresh = useCallback(async () => {
     if (!seat) return;
     try {
-      const { room: next, version } = await call<{ room: RoyaleState; version: number }>(
+      // Send the version we already hold; the server answers { unchanged: true } when nothing
+      // moved, so an idle poll is ~50 bytes instead of the whole room (18 KB at 100 players).
+      const { room: next, version } = await call<{ room?: RoyaleState; version: number }>(
         undefined,
         seat.code,
+        versionRef.current,
       );
-      if (version >= versionRef.current) {
+      if (next && version >= versionRef.current) {
         versionRef.current = version;
         setRoom(next);
       }
