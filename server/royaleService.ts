@@ -134,13 +134,20 @@ async function withRoom(
   }
 }
 
-async function readRoom(code: string) {
+/** Reads a room; when the caller already holds `since`, skips sending the state back. */
+async function readRoom(code: string, since: number | null) {
   const sql = neon(databaseUrl());
-  const rows = (await sql`SELECT state, version FROM royale_rooms WHERE code = ${code}`) as {
-    state: Stored;
-    version: number;
-  }[];
+  const rows =
+    (await sql`SELECT version, CASE WHEN version = ${since} THEN NULL ELSE state END AS state FROM royale_rooms WHERE code = ${code}`) as {
+      state: Stored | null;
+      version: number;
+    }[];
   return rows[0] ?? null;
+}
+
+function sinceParam(value: string | string[] | undefined): number | null {
+  const since = Number(firstParam(value));
+  return firstParam(value) !== '' && Number.isSafeInteger(since) && since >= 0 ? since : null;
 }
 
 async function createRoyale(
@@ -227,10 +234,11 @@ export async function handleRoyale(request: ApiRequest): Promise<ApiResponse> {
     if (request.method === 'GET') {
       const code = normalizeCode(firstParam(request.query.code));
       if (!code) return { status: 400, body: { error: 'Missing room code' } };
-      const row = await readRoom(code);
-      return row
+      const row = await readRoom(code, sinceParam(request.query.since));
+      if (!row) return { status: 404, body: { error: 'No room with that code.' } };
+      return row.state
         ? { status: 200, body: { room: row.state.room, version: row.version } }
-        : { status: 404, body: { error: 'No room with that code.' } };
+        : { status: 200, body: { unchanged: true, version: row.version } };
     }
     if (request.method !== 'POST') return { status: 405, body: { error: 'Use GET or POST' } };
     const parsed = bodySchema.safeParse(request.body);

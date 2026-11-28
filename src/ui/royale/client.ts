@@ -13,15 +13,13 @@ const POLL_MS = 1500;
 
 export class RoyaleError extends Error {}
 
-async function call<T>(body?: unknown, code?: string): Promise<T> {
-  const response = await fetch(
-    body ? '/api/royale' : `/api/royale?code=${encodeURIComponent(code ?? '')}`,
-    {
-      method: body ? 'POST' : 'GET',
-      headers: body ? { 'content-type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    },
-  );
+async function call<T>(body?: unknown, code?: string, since = -1): Promise<T> {
+  const query = `code=${encodeURIComponent(code ?? '')}${since >= 0 ? `&since=${since}` : ''}`;
+  const response = await fetch(body ? '/api/royale' : `/api/royale?${query}`, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'content-type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
   const json = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok) throw new RoyaleError(json.error ?? 'Could not reach the game server.');
   return json;
@@ -72,11 +70,14 @@ export function useRoyaleRoom(seat: Seat | null, initial: RoyaleState | null) {
   const refresh = useCallback(async () => {
     if (!seat) return;
     try {
-      const { room: next, version } = await call<{ room: RoyaleState; version: number }>(
+      // Send the version we already hold; the server answers { unchanged: true } when nothing
+      // moved, so an idle poll is ~50 bytes instead of the whole room (18 KB at 100 players).
+      const { room: next, version } = await call<{ room?: RoyaleState; version: number }>(
         undefined,
         seat.code,
+        versionRef.current,
       );
-      if (version >= versionRef.current) {
+      if (next && version >= versionRef.current) {
         versionRef.current = version;
         setRoom(next);
       }
