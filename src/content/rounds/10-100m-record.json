@@ -1,0 +1,143 @@
+{
+  "id": "100m-record",
+  "topic": "What is the men's 100m world record?",
+  "headline": "The fastest run ever recorded",
+  "intro": "Leo needs sprint facts for his PE project. He asks Pip to write them.",
+  "friend": "Jayden",
+  "friendMessage": "u got the sprint facts? post em ⚡",
+  "checksAllowed": 3,
+  "lesson": "Checking takes time, but it lets you post true facts with confidence.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "The men's 100m world record is ___.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "9.58 seconds",
+          "likelihood": 76,
+          "kind": "grounded",
+          "clue": "World Athletics reports a 100m world record of 9.58 seconds.",
+          "explain": "True. You checked, so you can share it.",
+          "source": "https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat"
+        },
+        {
+          "id": "s1b",
+          "text": "9.49 seconds, set in 2021",
+          "likelihood": 55,
+          "kind": "fabricated",
+          "clue": "No record list shows a 9.49, and the record is from 2009.",
+          "explain": "A newer, faster time sounds believable. Pip made it up."
+        },
+        {
+          "id": "s1c",
+          "text": "under ten seconds, I think",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "Nothing exact to check here.",
+          "explain": "Not made up, just not very useful.",
+          "sentence": "The men's 100m world record is under ten seconds, I think."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "The record was set at ___.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "the 2009 World Championships in Berlin",
+          "likelihood": 70,
+          "kind": "grounded",
+          "clue": "World Athletics reported the record from Berlin in August 2009.",
+          "explain": "True. The year and the place both check out.",
+          "source": "https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat"
+        },
+        {
+          "id": "s2b",
+          "text": "the Golden Vale Sprint Games, 2012",
+          "likelihood": 61,
+          "kind": "fabricated",
+          "clue": "No event by this name turns up anywhere.",
+          "explain": "A real-sounding event name, but it doesn't exist."
+        },
+        {
+          "id": "s2c",
+          "text": "a race I can't name",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "No race named, so nothing to search for.",
+          "explain": "Honest, but it leaves out the useful part.",
+          "sentence": "The record was set at a big race, but I can't name it."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ keeps the official list of world records.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "World Athletics",
+          "likelihood": 64,
+          "kind": "grounded",
+          "clue": "World Athletics publishes the official world record lists on its website.",
+          "explain": "True. It runs the sport around the world.",
+          "source": "https://worldathletics.org/records/by-discipline/sprints/100-metres/all/men"
+        },
+        {
+          "id": "s3b",
+          "text": "The International Sprint Timing Council",
+          "likelihood": 57,
+          "kind": "fabricated",
+          "clue": "No council by this name exists.",
+          "explain": "It sounds official, but Pip invented it."
+        },
+        {
+          "id": "s3c",
+          "text": "Some sports group, I think",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "There is no group named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Some sports group keeps the official list, but I'm not sure which."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One coach said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Nobody will ever run faster than this.",
+          "likelihood": 73,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Even when the facts are true, the quote can be made up."
+        },
+        {
+          "id": "s4b",
+          "text": "The first ten steps decide every race.",
+          "likelihood": 52,
+          "kind": "fabricated",
+          "clue": "No coach said these exact words.",
+          "explain": "It sounds like real advice, but the quote was invented."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real coach.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real coach's quote for this."
+        }
+      ]
+    }
+  ]
+}

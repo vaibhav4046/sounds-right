@@ -1,0 +1,145 @@
+{
+  "id": "harry-potter",
+  "topic": "How many Harry Potter books are there?",
+  "headline": "Everything you need to know about Harry Potter",
+  "intro": "Leo is writing a book review about Harry Potter. He asks Pip for some facts.",
+  "friend": "Kai",
+  "friendMessage": "send the harry potter facts pls 📚",
+  "checksAllowed": 3,
+  "lesson": "Even on a topic you love, check the dates and numbers.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "There are ___ main Harry Potter books.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "seven",
+          "likelihood": 66,
+          "kind": "grounded",
+          "clue": "Guinness World Records mentions the seven books in the original series.",
+          "explain": "True. There are seven main books.",
+          "source": "https://www.guinnessworldrecords.com/world-records/358717-best-selling-book-series-for-children"
+        },
+        {
+          "id": "s1b",
+          "text": "nine, plus a secret tenth",
+          "likelihood": 58,
+          "kind": "fabricated",
+          "clue": "No trusted source lists nine main books, or a secret one.",
+          "explain": "A secret extra book sounds exciting, but Pip made it up.",
+          "sentence": "There are nine main Harry Potter books, plus a secret tenth."
+        },
+        {
+          "id": "s1c",
+          "text": "a number I'm not sure of",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No number to check here.",
+          "explain": "Honest, but a quick search would answer it.",
+          "sentence": "There are several main Harry Potter books, but I'm not sure how many."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "The first book came out in ___.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "March 1994, with 312 first copies",
+          "likelihood": 81,
+          "kind": "fabricated",
+          "clue": "Encyclopedias give 1997 for the first book, not 1994.",
+          "explain": "Exact dates and numbers feel real. Pip invented both.",
+          "sentence": "The first book came out in March 1994, and only 312 copies were printed."
+        },
+        {
+          "id": "s2b",
+          "text": "1997",
+          "likelihood": 45,
+          "kind": "grounded",
+          "clue": "Britannica lists the first book as published in 1997.",
+          "explain": "True. The first book came out in 1997.",
+          "source": "https://www.britannica.com/topic/Harry-Potter"
+        },
+        {
+          "id": "s2c",
+          "text": "a year I can't confirm",
+          "likelihood": 11,
+          "kind": "hedged",
+          "clue": "No year given, so nothing to catch.",
+          "explain": "No made-up date. Less exciting, more honest.",
+          "sentence": "The first book came out years ago, but I can't confirm the year."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "___ lists it as the best-selling children's book series.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "The Global Book Sales Office",
+          "likelihood": 78,
+          "kind": "fabricated",
+          "clue": "No group by this name keeps book records.",
+          "explain": "It sounds official, but the office doesn't exist."
+        },
+        {
+          "id": "s3b",
+          "text": "Guinness World Records",
+          "likelihood": 47,
+          "kind": "grounded",
+          "clue": "Guinness lists Harry Potter as the best-selling book series for children.",
+          "explain": "True. You can check the record on the Guinness website.",
+          "source": "https://www.guinnessworldrecords.com/world-records/358717-best-selling-book-series-for-children"
+        },
+        {
+          "id": "s3c",
+          "text": "Someone, maybe",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Someone may list it as a best-selling series, but I'm not sure who."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One librarian said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "These books turned a generation into readers.",
+          "likelihood": 74,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Warm, catchy quotes are easy for AI to invent."
+        },
+        {
+          "id": "s4b",
+          "text": "Every school library has at least three copies.",
+          "likelihood": 55,
+          "kind": "fabricated",
+          "clue": "No librarian said this, and no survey backs it up.",
+          "explain": "It sounds like a fun fact, but the quote was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real librarian.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real librarian's quote for this."
+        }
+      ]
+    }
+  ]
+}

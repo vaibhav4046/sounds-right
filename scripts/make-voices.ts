@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { VOICE_IDS, VOICE_LINES } from '../src/ui/voice/lines.ts';
 
 const key = process.env.ELEVENLABS_API_KEY;
-if (!key) throw new Error('Set ELEVENLABS_API_KEY first. The key is only used here, never shipped.');
+if (!key)
+  throw new Error('Set ELEVENLABS_API_KEY first. The key is only used here, never shipped.');
 
 const outDir = 'public/voice';
 mkdirSync(outDir, { recursive: true });
@@ -31,7 +32,8 @@ for (const [id, line] of Object.entries(VOICE_LINES)) {
       }),
     },
   );
-  if (!response.ok) throw new Error(`${id}: ${response.status} ${(await response.text()).slice(0, 160)}`);
+  if (!response.ok)
+    throw new Error(`${id}: ${response.status} ${(await response.text()).slice(0, 160)}`);
   writeFileSync(file, Buffer.from(await response.arrayBuffer()));
   console.log('made', file);
 }

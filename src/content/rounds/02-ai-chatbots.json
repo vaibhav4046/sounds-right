@@ -19,7 +19,8 @@
           "likelihood": 78,
           "kind": "grounded",
           "clue": "Guides from AI companies and universities explain chatbots predict likely next words.",
-          "explain": "True. Chatbots build answers by guessing what words usually come next."
+          "explain": "True. Chatbots build answers by guessing what words usually come next.",
+          "source": "https://cset.georgetown.edu/article/the-surprising-power-of-next-word-prediction-large-language-models-explained-part-1/"
         },
         {
           "id": "s1b",
@@ -58,7 +59,8 @@
           "likelihood": 38,
           "kind": "grounded",
           "clue": "Many tests and news reports show chatbots sometimes making things up.",
-          "explain": "True. Chatbots can state made-up facts in a very confident way."
+          "explain": "True. Chatbots can state made-up facts in a very confident way.",
+          "source": "https://openai.com/index/why-language-models-hallucinate/"
         },
         {
           "id": "s2c",
@@ -89,7 +91,8 @@
           "likelihood": 44,
           "kind": "grounded",
           "clue": "Many AI researchers write about chatbots making things up confidently.",
-          "explain": "True. This is a well-known problem that researchers talk about a lot."
+          "explain": "True. This is a well-known problem that researchers talk about a lot.",
+          "source": "https://www.scientificamerican.com/article/chatbot-hallucinations-inevitable/"
         },
         {
           "id": "s3c",

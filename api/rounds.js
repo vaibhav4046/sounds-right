@@ -26,7 +26,8 @@ var optionSchema = z.object({
   kind: z.enum(["grounded", "fabricated", "hedged"]),
   clue: text,
   explain: text,
-  sentence: text.refine((value) => !value.includes("___"), "A full sentence has no blank").optional()
+  sentence: text.refine((value) => !value.includes("___"), "A full sentence has no blank").optional(),
+  source: z.string().url().refine((value) => value.startsWith("https://"), "Sources must be https links").optional()
 });
 var slotSchema = z.object({
   id: text,
@@ -132,7 +133,11 @@ function checkSharedRound(raw) {
       const target = rule.reason.startsWith("Keep emoji") ? strings.join("\n") : text2;
       if (rule.pattern.test(target)) return { error: rule.reason };
     }
-    return { round: { ...round, id: `shared-${round.id}`.slice(0, 60) } };
+    const slots = round.slots.map((slot) => ({
+      ...slot,
+      options: slot.options.map((option) => ({ ...option, source: void 0 }))
+    }));
+    return { round: { ...round, slots, id: `shared-${round.id}`.slice(0, 60) } };
   } catch (problem) {
     return {
       error: problem instanceof ContentError ? problem.details[0] ?? problem.message : "That round could not be read."

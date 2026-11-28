@@ -48,6 +48,7 @@ const moveSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('next') }),
   z.object({ type: z.literal('leave') }),
   z.object({ type: z.literal('heartbeat') }),
+  z.object({ type: z.literal('bots'), count: z.number().int().min(1).max(8) }),
   z.object({ type: z.literal('article'), picks: z.record(z.string().max(20), z.string().max(20)) }),
   z.object({
     type: z.literal('verdict'),
@@ -185,8 +186,26 @@ async function joinRoyale(code: string, look: Record<string, string> | null): Pr
   };
 }
 
-function toAction(playerId: string, move: z.infer<typeof moveSchema>): RoyaleAction {
+function makeBots(room: RoyaleState, count: number) {
+  const bots = [];
+  let current = room;
+  for (let i = 0; i < count; i++) {
+    const { player } = newPlayer(current, null);
+    const bot = { ...player, name: `Bot ${player.name}`, bot: true, joinedAt: player.joinedAt + i };
+    bots.push(bot);
+    current = { ...current, players: { ...current.players, [bot.id]: bot } };
+  }
+  return bots;
+}
+
+function toAction(
+  playerId: string,
+  move: z.infer<typeof moveSchema>,
+  room: RoyaleState,
+): RoyaleAction {
   switch (move.type) {
+    case 'bots':
+      return { type: 'bots', id: playerId, bots: makeBots(room, move.count) };
     case 'heartbeat':
       return { type: 'heartbeat', id: playerId, now: Date.now() };
     case 'article':
@@ -210,7 +229,7 @@ async function act(
       isAllowed = false;
       return null;
     }
-    const room = reduceRoyale(current.room, toAction(playerId, move), CATALOG);
+    const room = reduceRoyale(current.room, toAction(playerId, move, current.room), CATALOG);
     return room === current.room ? null : { ...current, room };
   });
   if (!stored) return { status: 404, body: { error: 'That room has closed.' } };

@@ -38,6 +38,12 @@ export function verdictForKind(kind: OptionKind): Verdict {
   return VERDICTS[kind];
 }
 
+export function evidenceDecision(checkedKinds: readonly OptionKind[]): Decision {
+  if (checkedKinds.includes('fabricated')) return 'hold';
+  const allFound = checkedKinds.every((kind) => kind === 'grounded');
+  return allFound && checkedKinds.length >= MIN_CHECKS_TO_SHARE ? 'share' : 'ask';
+}
+
 export function convincingScore(round: Round, picks: Record<string, string>): number {
   const chosen = pickedKinds(round, picks);
   if (chosen.length === 0) return 0;

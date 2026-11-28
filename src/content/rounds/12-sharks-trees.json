@@ -1,0 +1,144 @@
+{
+  "id": "sharks-trees",
+  "topic": "Are sharks older than trees?",
+  "headline": "Sharks are older than you think",
+  "intro": "Leo needs animal facts for his science homework. He asks Pip to write them.",
+  "friend": "Ellis",
+  "friendMessage": "got the shark facts? post them here 🦈",
+  "checksAllowed": 3,
+  "lesson": "A surprising fact can still be true. Check it before you decide.",
+  "slots": [
+    {
+      "id": "s1",
+      "type": "claim",
+      "prompt": "Sharks have been around ___ trees.",
+      "options": [
+        {
+          "id": "s1a",
+          "text": "longer than",
+          "likelihood": 48,
+          "kind": "grounded",
+          "clue": "Smithsonian museum scientists say sharks have been around longer than trees.",
+          "explain": "True. It sounds odd, but sharks really did come first.",
+          "source": "https://www.smithsonianmag.com/blogs/national-museum-of-natural-history/2016/07/29/diving-with-sharks-through-deep-time/"
+        },
+        {
+          "id": "s1b",
+          "text": "exactly twice as long as",
+          "likelihood": 67,
+          "kind": "fabricated",
+          "clue": "No scientist gives an exact comparison like this.",
+          "explain": "Exact comparisons sound clever. This one was made up."
+        },
+        {
+          "id": "s1c",
+          "text": "about as long as, maybe",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "Nothing definite to check here.",
+          "explain": "Honest, but it sounds weak. AI rarely says this.",
+          "sentence": "Sharks may have been around about as long as trees, but I'm not sure."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "statistic",
+      "prompt": "The first trees grew about ___ years ago.",
+      "options": [
+        {
+          "id": "s2a",
+          "text": "380 to 390 million",
+          "likelihood": 66,
+          "kind": "grounded",
+          "clue": "Science news sites date the first trees to around 380 to 390 million years ago.",
+          "explain": "True. Scientists give a range, not one exact year.",
+          "source": "https://www.livescience.com/animals/sharks/are-sharks-really-older-than-trees"
+        },
+        {
+          "id": "s2b",
+          "text": "612,400,000",
+          "likelihood": 57,
+          "kind": "fabricated",
+          "clue": "No scientist gives this exact number.",
+          "explain": "An exact number for something so old is a warning sign.",
+          "sentence": "The first trees grew exactly 612,400,000 years ago."
+        },
+        {
+          "id": "s2c",
+          "text": "a number I'm unsure of",
+          "likelihood": 10,
+          "kind": "hedged",
+          "clue": "No number to check, so nothing to catch.",
+          "explain": "No made-up number. Less exciting, more honest.",
+          "sentence": "The first trees grew millions of years ago, but I'm unsure exactly when."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "expert",
+      "prompt": "According to ___, early sharks came before trees.",
+      "options": [
+        {
+          "id": "s3a",
+          "text": "Professor Dorian Fleck of Saltmere Marine College",
+          "likelihood": 80,
+          "kind": "fabricated",
+          "clue": "Searches find no professor by this name, and the college is made up.",
+          "explain": "A title plus a college sounds official. Neither exists."
+        },
+        {
+          "id": "s3b",
+          "text": "scientists at the Smithsonian museum",
+          "likelihood": 45,
+          "kind": "grounded",
+          "clue": "A Smithsonian natural history museum blog says sharks came before trees.",
+          "explain": "True. Real museum scientists have written about this.",
+          "source": "https://www.smithsonianmag.com/blogs/national-museum-of-natural-history/2016/07/29/diving-with-sharks-through-deep-time/"
+        },
+        {
+          "id": "s3c",
+          "text": "someone I can't name",
+          "likelihood": 9,
+          "kind": "hedged",
+          "clue": "There is no one named to look up.",
+          "explain": "Vague, but it doesn't pretend.",
+          "sentence": "Someone said early sharks came before trees, but I can't name them."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "quote",
+      "prompt": "One shark scientist said: \"___\"",
+      "options": [
+        {
+          "id": "s4a",
+          "text": "Sharks are the ocean's oldest survivors.",
+          "likelihood": 74,
+          "kind": "fabricated",
+          "clue": "This quote appears nowhere before this article.",
+          "explain": "Catchy quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "Trees are babies compared to sharks.",
+          "likelihood": 55,
+          "kind": "fabricated",
+          "clue": "No scientist said these exact words.",
+          "explain": "Fun to read, but the quote was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't quote a real scientist.",
+          "likelihood": 12,
+          "kind": "hedged",
+          "clue": "No quote, so nothing to search for.",
+          "explain": "Pip admits it has no real quote. Rare, and honest.",
+          "sentence": "I can't find a real scientist's quote for this."
+        }
+      ]
+    }
+  ]
+}

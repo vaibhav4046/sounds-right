@@ -27,7 +27,8 @@
           "likelihood": 50,
           "kind": "grounded",
           "clue": "Weather services say lightning often hits the same place again.",
-          "explain": "True. Tall, pointy places get hit again and again."
+          "explain": "True. Tall, pointy places get hit again and again.",
+          "source": "https://www.weather.gov/safety/lightning-myths"
         },
         {
           "id": "s1c",
@@ -49,8 +50,9 @@
           "text": "many times every year",
           "likelihood": 74,
           "kind": "grounded",
-          "clue": "Weather services say the Empire State Building is hit many times a year.",
-          "explain": "True. Sometimes the most likely answer is the real one."
+          "clue": "The US weather service says the Empire State Building is hit about 23 times a year.",
+          "explain": "True. Sometimes the most likely answer is the real one.",
+          "source": "https://www.weather.gov/safety/lightning-myths"
         },
         {
           "id": "s2b",
@@ -90,7 +92,8 @@
           "likelihood": 42,
           "kind": "grounded",
           "clue": "Weather scientists explain that lightning tends to hit tall objects.",
-          "explain": "True. This is a well-known fact about lightning."
+          "explain": "True. This is a well-known fact about lightning.",
+          "source": "https://www.weather.gov/safety/lightning-myths"
         },
         {
           "id": "s3c",

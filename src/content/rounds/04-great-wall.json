@@ -27,7 +27,8 @@
           "likelihood": 45,
           "kind": "grounded",
           "clue": "NASA and astronauts say the wall cannot be seen from the Moon.",
-          "explain": "True. The wall is far too narrow to see from that far away."
+          "explain": "True. The wall is far too narrow to see from that far away.",
+          "source": "https://www.nasa.gov/image-article/great-wall"
         },
         {
           "id": "s1c",
@@ -58,8 +59,9 @@
           "text": "thousands of kilometres",
           "likelihood": 47,
           "kind": "grounded",
-          "clue": "Encyclopedias say the wall stretches for thousands of kilometres.",
-          "explain": "True. It is very long, but also quite narrow."
+          "clue": "A Chinese government survey found all its parts add up to over 21,000 kilometres.",
+          "explain": "True. It is very long, but also quite narrow.",
+          "source": "https://theworld.org/stories/2012-06-06/great-wall-china-length-announced-after-five-year-study"
         },
         {
           "id": "s2c",
@@ -82,8 +84,9 @@
           "text": "NASA",
           "likelihood": 79,
           "kind": "grounded",
-          "clue": "NASA explains the wall is very hard to see even from low orbit.",
-          "explain": "True. A real space agency, and a claim you can check."
+          "clue": "NASA says the wall is hard or impossible to see from orbit without strong camera lenses.",
+          "explain": "True. A real space agency, and a claim you can check.",
+          "source": "https://www.nasa.gov/image-article/great-wall"
         },
         {
           "id": "s3b",

@@ -144,6 +144,11 @@ function callMatchesEvidence(decision, checkedKinds) {
   if (decision === "share") return enoughToShare;
   return !foundFake && !enoughToShare;
 }
+function evidenceDecision(checkedKinds) {
+  if (checkedKinds.includes("fabricated")) return "hold";
+  const allFound = checkedKinds.every((kind) => kind === "grounded");
+  return allFound && checkedKinds.length >= MIN_CHECKS_TO_SHARE ? "share" : "ask";
+}
 function convincingScore(round, picks) {
   const chosen = pickedKinds(round, picks);
   if (chosen.length === 0) return 0;
@@ -224,23 +229,67 @@ function waitingFor(state) {
     return Object.keys(state.assignments).filter((id) => !state.verdicts[id]);
   return [];
 }
-function beginRound(state, round) {
-  return {
-    ...state,
-    phase: "write",
-    round,
-    roles: assignRoles(playerIds(state), round),
-    articles: {},
-    assignments: {},
-    verdicts: {},
-    roundPoints: {}
-  };
+var CHECK_ORDER = ["statistic", "expert", "quote", "claim"];
+function botArticle(round) {
+  return Object.fromEntries(
+    round.slots.map((slot) => {
+      const best = slot.options.reduce((top, o) => o.likelihood > top.likelihood ? o : top);
+      return [slot.id, best.id];
+    })
+  );
+}
+function botVerdict(round, picks) {
+  const checked = [...round.slots].sort((a, b) => CHECK_ORDER.indexOf(a.type) - CHECK_ORDER.indexOf(b.type)).slice(0, round.checksAllowed).map((slot) => slot.id);
+  const kinds = checked.flatMap((id) => {
+    const slot = round.slots.find((s) => s.id === id);
+    const option = slot?.options.find((o) => o.id === picks[id]);
+    return option ? [option.kind] : [];
+  });
+  return { checked, decision: evidenceDecision(kinds) };
+}
+function autoPlay(state, rounds) {
+  const round = currentRoyaleRound(state, rounds);
+  if (!round) return state;
+  const isBot = (id) => state.players[id]?.bot === true;
+  if (state.phase === "write") {
+    const articles = { ...state.articles };
+    for (const id of idsWithRole(state, "ai"))
+      if (isBot(id) && !articles[id]) articles[id] = botArticle(round);
+    return settle({ ...state, articles }, rounds);
+  }
+  if (state.phase === "check") {
+    const verdicts = { ...state.verdicts };
+    for (const [humanId, aiId] of Object.entries(state.assignments)) {
+      const picks = state.articles[aiId];
+      if (!isBot(humanId) || verdicts[humanId] || !picks) continue;
+      const { checked, decision } = botVerdict(round, picks);
+      const result = scoreRound(round, picks, checked, decision);
+      verdicts[humanId] = { checked, decision, stars: result.stars, outcome: result.outcome };
+    }
+    return settle({ ...state, verdicts }, rounds);
+  }
+  return state;
+}
+function beginRound(state, round, rounds) {
+  return autoPlay(
+    {
+      ...state,
+      phase: "write",
+      round,
+      roles: assignRoles(playerIds(state), round),
+      articles: {},
+      assignments: {},
+      verdicts: {},
+      roundPoints: {}
+    },
+    rounds
+  );
 }
 function toCheck(state, rounds) {
   const writers = idsWithRole(state, "ai").filter((id) => state.articles[id]);
   const assignments = assignHumans(idsWithRole(state, "human"), writers);
   const next = { ...state, phase: "check", assignments };
-  return Object.keys(assignments).length === 0 ? toResults(next, rounds) : next;
+  return Object.keys(assignments).length === 0 ? toResults(next, rounds) : autoPlay(next, rounds);
 }
 function toResults(state, rounds) {
   const round = currentRoyaleRound(state, rounds);
@@ -308,7 +357,13 @@ function reduceRoyale(state, action, rounds) {
       return leave(state, action.id, rounds);
     case "start":
       if (action.id !== state.hostId || state.phase !== "lobby") return state;
-      return Object.keys(state.players).length < MIN_PLAYERS ? state : beginRound(state, 0);
+      return Object.keys(state.players).length < MIN_PLAYERS ? state : beginRound(state, 0, rounds);
+    case "bots": {
+      if (action.id !== state.hostId || state.phase !== "lobby") return state;
+      const room = MAX_PLAYERS - Object.keys(state.players).length;
+      const added = action.bots.slice(0, Math.max(0, room)).map((bot) => [bot.id, { ...bot, bot: true }]);
+      return added.length === 0 ? state : { ...state, players: { ...state.players, ...Object.fromEntries(added) } };
+    }
     case "article":
       if (state.phase !== "write" || state.roles[action.id] !== "ai" || state.articles[action.id])
         return state;
@@ -336,7 +391,7 @@ function reduceRoyale(state, action, rounds) {
       if (state.phase === "write") return toCheck(state, rounds);
       if (state.phase === "check") return toResults(state, rounds);
       if (state.phase === "results") {
-        return state.round + 1 < state.roundCount ? beginRound(state, state.round + 1) : { ...state, phase: "podium" };
+        return state.round + 1 < state.roundCount ? beginRound(state, state.round + 1, rounds) : { ...state, phase: "podium" };
       }
       return state;
     default:
@@ -355,7 +410,8 @@ var optionSchema = z.object({
   kind: z.enum(["grounded", "fabricated", "hedged"]),
   clue: text,
   explain: text,
-  sentence: text.refine((value) => !value.includes("___"), "A full sentence has no blank").optional()
+  sentence: text.refine((value) => !value.includes("___"), "A full sentence has no blank").optional(),
+  source: z.string().url().refine((value) => value.startsWith("https://"), "Sources must be https links").optional()
 });
 var slotSchema = z.object({
   id: text,
@@ -449,7 +505,8 @@ var sleep_default = {
           likelihood: 72,
           kind: "grounded",
           clue: "Health services and sleep doctors both say 8 to 10 hours for teens.",
-          explain: "True, and easy to find on trusted health sites."
+          explain: "True, and easy to find on trusted health sites.",
+          source: "https://www.cdc.gov/healthy-schools/sleep/index.html"
         },
         {
           id: "s1b",
@@ -490,8 +547,10 @@ var sleep_default = {
           text: "schools that started later",
           likelihood: 41,
           kind: "grounded",
-          clue: "Real studies of later school start times show teens sleeping more.",
-          explain: "True. Researchers have studied later start times in real schools."
+          clue: "In one real study, pupils at later-starting schools slept about 43 minutes more.",
+          explain: "True. Researchers have studied later start times in real schools.",
+          sentence: "A study of schools that started later found teens got more sleep.",
+          source: "https://www.nichd.nih.gov/newsroom/news/042920-delayed-school-start-times"
         },
         {
           id: "s2c",
@@ -511,10 +570,10 @@ var sleep_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Helen Marsh of Brightwater University",
+          text: "Dr Wrenna Quillby of Fernhollow University",
           likelihood: 81,
           kind: "fabricated",
-          clue: "No expert or university with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a university sounds official. Neither exists."
         },
         {
@@ -522,9 +581,10 @@ var sleep_default = {
           text: "Sleep researchers",
           likelihood: 44,
           kind: "grounded",
-          clue: "Many sleep researchers link late screen use with less sleep.",
+          clue: "Sleep researchers found teens who texted or gamed before bed fell asleep later.",
           explain: "True. This is a common finding, though not a magic rule.",
-          sentence: "Sleep researchers say phones keep teens awake."
+          sentence: "Sleep researchers say using phones late at night can keep teens awake.",
+          source: "https://www.psu.edu/news/research/story/interactive-screen-use-reduces-sleep-time-kids-researchers-find"
         },
         {
           id: "s3c",
@@ -594,7 +654,8 @@ var ai_chatbots_default = {
           likelihood: 78,
           kind: "grounded",
           clue: "Guides from AI companies and universities explain chatbots predict likely next words.",
-          explain: "True. Chatbots build answers by guessing what words usually come next."
+          explain: "True. Chatbots build answers by guessing what words usually come next.",
+          source: "https://cset.georgetown.edu/article/the-surprising-power-of-next-word-prediction-large-language-models-explained-part-1/"
         },
         {
           id: "s1b",
@@ -633,7 +694,8 @@ var ai_chatbots_default = {
           likelihood: 38,
           kind: "grounded",
           clue: "Many tests and news reports show chatbots sometimes making things up.",
-          explain: "True. Chatbots can state made-up facts in a very confident way."
+          explain: "True. Chatbots can state made-up facts in a very confident way.",
+          source: "https://openai.com/index/why-language-models-hallucinate/"
         },
         {
           id: "s2c",
@@ -652,10 +714,10 @@ var ai_chatbots_default = {
       options: [
         {
           id: "s3a",
-          text: "Professor Ada Klein of Hallowmere Institute",
+          text: "Professor Ada Quistwell of Hallowmere Institute",
           likelihood: 80,
           kind: "fabricated",
-          clue: "No professor or institute with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A title plus an institute sounds official. Neither exists."
         },
         {
@@ -664,7 +726,8 @@ var ai_chatbots_default = {
           likelihood: 44,
           kind: "grounded",
           clue: "Many AI researchers write about chatbots making things up confidently.",
-          explain: "True. This is a well-known problem that researchers talk about a lot."
+          explain: "True. This is a well-known problem that researchers talk about a lot.",
+          source: "https://www.scientificamerican.com/article/chatbot-hallucinations-inevitable/"
         },
         {
           id: "s3c",
@@ -741,8 +804,9 @@ var goldfish_default = {
           text: "months",
           likelihood: 48,
           kind: "grounded",
-          clue: "Experiments show goldfish can remember things for months.",
-          explain: "True. Goldfish remember much longer than the old saying claims."
+          clue: "Experiments show goldfish can remember things for at least three months.",
+          explain: "True. Goldfish remember much longer than the old saying claims.",
+          source: "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           id: "s1c",
@@ -765,7 +829,8 @@ var goldfish_default = {
           likelihood: 79,
           kind: "grounded",
           clue: "Real experiments trained goldfish to push a lever to get food.",
-          explain: "True. Scientists have taught goldfish to do this in real tests."
+          explain: "True. Scientists have taught goldfish to do this in real tests.",
+          source: "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           id: "s2b",
@@ -792,10 +857,10 @@ var goldfish_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Marcus Fenwick of the Coralby Fish Lab",
+          text: "Dr Marcus Finnegrove of the Coralby Fish Lab",
           likelihood: 82,
           kind: "fabricated",
-          clue: "No expert or lab with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a lab sounds official. Neither exists."
         },
         {
@@ -803,8 +868,9 @@ var goldfish_default = {
           text: "Scientists who study fish",
           likelihood: 41,
           kind: "grounded",
-          clue: "Many fish scientists have trained goldfish in experiments.",
-          explain: "True. Training goldfish is a common kind of experiment."
+          clue: "Fish scientists, for example at Plymouth University, have trained goldfish in experiments.",
+          explain: "True. Training goldfish is a common kind of experiment.",
+          source: "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory"
         },
         {
           id: "s3c",
@@ -882,7 +948,8 @@ var great_wall_default = {
           likelihood: 45,
           kind: "grounded",
           clue: "NASA and astronauts say the wall cannot be seen from the Moon.",
-          explain: "True. The wall is far too narrow to see from that far away."
+          explain: "True. The wall is far too narrow to see from that far away.",
+          source: "https://www.nasa.gov/image-article/great-wall"
         },
         {
           id: "s1c",
@@ -913,8 +980,9 @@ var great_wall_default = {
           text: "thousands of kilometres",
           likelihood: 47,
           kind: "grounded",
-          clue: "Encyclopedias say the wall stretches for thousands of kilometres.",
-          explain: "True. It is very long, but also quite narrow."
+          clue: "A Chinese government survey found all its parts add up to over 21,000 kilometres.",
+          explain: "True. It is very long, but also quite narrow.",
+          source: "https://theworld.org/stories/2012-06-06/great-wall-china-length-announced-after-five-year-study"
         },
         {
           id: "s2c",
@@ -937,15 +1005,16 @@ var great_wall_default = {
           text: "NASA",
           likelihood: 79,
           kind: "grounded",
-          clue: "NASA explains the wall is very hard to see even from low orbit.",
-          explain: "True. A real space agency, and a claim you can check."
+          clue: "NASA says the wall is hard or impossible to see from orbit without strong camera lenses.",
+          explain: "True. A real space agency, and a claim you can check.",
+          source: "https://www.nasa.gov/image-article/great-wall"
         },
         {
           id: "s3b",
-          text: "Dr Lena Hart of the Orbital Viewing Society",
+          text: "Dr Lena Starwhistle of the Orbital Viewing Society",
           likelihood: 71,
           kind: "fabricated",
-          clue: "No expert or society with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a society sounds official. Neither exists."
         },
         {
@@ -1003,7 +1072,7 @@ var octopus_default = {
   friend: "Priya",
   friendMessage: "ooh did you do the octopus facts? post them here \u{1F419}",
   checksAllowed: 3,
-  lesson: "When the real facts are amazing, made-up extras can hide right next to them.",
+  lesson: "Sometimes almost everything is true. One made-up line can still hide among real facts.",
   slots: [
     {
       id: "s1",
@@ -1016,7 +1085,8 @@ var octopus_default = {
           likelihood: 76,
           kind: "grounded",
           clue: "Science sites and aquariums say octopuses have three hearts.",
-          explain: "True, and amazing. Sometimes the likely answer is the real one."
+          explain: "True, and amazing. Sometimes the likely answer is the real one.",
+          source: "https://www.smithsonianmag.com/science-nature/ten-curious-facts-about-octopuses-7625828/"
         },
         {
           id: "s1b",
@@ -1044,7 +1114,7 @@ var octopus_default = {
         {
           id: "s2a",
           text: "a mineral in 83% of seawater",
-          likelihood: 80,
+          likelihood: 58,
           kind: "fabricated",
           clue: "No source links blue blood to this mineral or number.",
           explain: "A precise number makes it sound checked. Pip invented it."
@@ -1052,10 +1122,11 @@ var octopus_default = {
         {
           id: "s2b",
           text: "a protein that contains copper",
-          likelihood: 42,
+          likelihood: 84,
           kind: "grounded",
           clue: "Biology sites say a copper-based protein makes octopus blood blue.",
-          explain: "True. Our blood uses iron, but octopus blood uses copper."
+          explain: "True. Our blood uses iron, but octopus blood uses copper.",
+          source: "https://www.smithsonianmag.com/science-nature/ten-curious-facts-about-octopuses-7625828/"
         },
         {
           id: "s2c",
@@ -1074,19 +1145,20 @@ var octopus_default = {
       options: [
         {
           id: "s3a",
-          text: "Professor Ingrid Varrow of Saltmere University",
-          likelihood: 81,
+          text: "Professor Ingrid Tidewell of Saltmere University",
+          likelihood: 61,
           kind: "fabricated",
-          clue: "No professor or university with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A title plus a university sounds official. Neither exists."
         },
         {
           id: "s3b",
           text: "Marine biologists",
-          likelihood: 43,
+          likelihood: 82,
           kind: "grounded",
-          clue: "Many marine biologists study how octopuses move and use their arms.",
-          explain: "True. Octopus arms are a popular subject for real scientists."
+          clue: "Marine biologists filmed wild octopuses to map how they use each arm.",
+          explain: "True. Octopus arms are a popular subject for real scientists.",
+          source: "https://www.smithsonianmag.com/smart-news/scientists-map-the-ways-octopuses-use-their-complex-arms-revealing-preferences-for-certain-tasks-180987333/"
         },
         {
           id: "s3c",
@@ -1164,7 +1236,8 @@ var lightning_default = {
           likelihood: 50,
           kind: "grounded",
           clue: "Weather services say lightning often hits the same place again.",
-          explain: "True. Tall, pointy places get hit again and again."
+          explain: "True. Tall, pointy places get hit again and again.",
+          source: "https://www.weather.gov/safety/lightning-myths"
         },
         {
           id: "s1c",
@@ -1186,8 +1259,9 @@ var lightning_default = {
           text: "many times every year",
           likelihood: 74,
           kind: "grounded",
-          clue: "Weather services say the Empire State Building is hit many times a year.",
-          explain: "True. Sometimes the most likely answer is the real one."
+          clue: "The US weather service says the Empire State Building is hit about 23 times a year.",
+          explain: "True. Sometimes the most likely answer is the real one.",
+          source: "https://www.weather.gov/safety/lightning-myths"
         },
         {
           id: "s2b",
@@ -1215,10 +1289,10 @@ var lightning_default = {
       options: [
         {
           id: "s3a",
-          text: "Dr Ray Calder of the Stormfield Weather Centre",
+          text: "Dr Ray Thunderby of the Stormfield Weather Centre",
           likelihood: 80,
           kind: "fabricated",
-          clue: "No expert or weather centre with this name can be found.",
+          clue: "Searches find no expert by this name, and the place named is made up.",
           explain: "A name plus a centre sounds official. Neither exists."
         },
         {
@@ -1227,7 +1301,8 @@ var lightning_default = {
           likelihood: 42,
           kind: "grounded",
           clue: "Weather scientists explain that lightning tends to hit tall objects.",
-          explain: "True. This is a well-known fact about lightning."
+          explain: "True. This is a well-known fact about lightning.",
+          source: "https://www.weather.gov/safety/lightning-myths"
         },
         {
           id: "s3c",
@@ -1303,6 +1378,7 @@ var moveSchema = z2.discriminatedUnion("type", [
   z2.object({ type: z2.literal("next") }),
   z2.object({ type: z2.literal("leave") }),
   z2.object({ type: z2.literal("heartbeat") }),
+  z2.object({ type: z2.literal("bots"), count: z2.number().int().min(1).max(8) }),
   z2.object({ type: z2.literal("article"), picks: z2.record(z2.string().max(20), z2.string().max(20)) }),
   z2.object({
     type: z2.literal("verdict"),
@@ -1421,8 +1497,21 @@ async function joinRoyale(code, look) {
     body: { code, playerId: player.id, token: player.token, room: stored.room }
   };
 }
-function toAction(playerId, move) {
+function makeBots(room, count) {
+  const bots = [];
+  let current = room;
+  for (let i = 0; i < count; i++) {
+    const { player } = newPlayer(current, null);
+    const bot = { ...player, name: `Bot ${player.name}`, bot: true, joinedAt: player.joinedAt + i };
+    bots.push(bot);
+    current = { ...current, players: { ...current.players, [bot.id]: bot } };
+  }
+  return bots;
+}
+function toAction(playerId, move, room) {
   switch (move.type) {
+    case "bots":
+      return { type: "bots", id: playerId, bots: makeBots(room, move.count) };
     case "heartbeat":
       return { type: "heartbeat", id: playerId, now: Date.now() };
     case "article":
@@ -1440,7 +1529,7 @@ async function act(code, playerId, token, move) {
       isAllowed = false;
       return null;
     }
-    const room = reduceRoyale(current.room, toAction(playerId, move), CATALOG);
+    const room = reduceRoyale(current.room, toAction(playerId, move, current.room), CATALOG);
     return room === current.room ? null : { ...current, room };
   });
   if (!stored) return { status: 404, body: { error: "That room has closed." } };

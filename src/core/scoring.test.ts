@@ -1,6 +1,12 @@
 import { articleFromPicks, countFabricated, MissingPickError } from './article';
 import { all, makeRound, picksOf } from './fixtures.test-helper';
-import { convincingScore, outcomeFor, scoreRound, verdictForKind } from './scoring';
+import {
+  convincingScore,
+  evidenceDecision,
+  outcomeFor,
+  scoreRound,
+  verdictForKind,
+} from './scoring';
 import type { Decision, OptionKind } from './types';
 
 const round = makeRound();
@@ -144,5 +150,15 @@ describe('scoreRound stars', () => {
     expect(result.hedgedCount).toBe(2);
     expect(result.checkedSlotIds).toEqual(['s3', 's1']);
     expect(result.checkedSlotIds).not.toBe(checked);
+  });
+});
+
+describe('evidenceDecision', () => {
+  it('holds on a fake, posts after two found, asks otherwise', () => {
+    expect(evidenceDecision(['grounded', 'fabricated'])).toBe('hold');
+    expect(evidenceDecision(['grounded', 'grounded'])).toBe('share');
+    expect(evidenceDecision(['grounded'])).toBe('ask');
+    expect(evidenceDecision(['grounded', 'hedged'])).toBe('ask');
+    expect(evidenceDecision([])).toBe('ask');
   });
 });

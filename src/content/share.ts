@@ -31,7 +31,11 @@ export function checkSharedRound(raw: unknown): { round: Round } | { error: stri
       const target = rule.reason.startsWith('Keep emoji') ? strings.join('\n') : text;
       if (rule.pattern.test(target)) return { error: rule.reason };
     }
-    return { round: { ...round, id: `shared-${round.id}`.slice(0, 60) } };
+    const slots = round.slots.map((slot) => ({
+      ...slot,
+      options: slot.options.map((option) => ({ ...option, source: undefined })),
+    }));
+    return { round: { ...round, slots, id: `shared-${round.id}`.slice(0, 60) } };
   } catch (problem) {
     return {
       error:

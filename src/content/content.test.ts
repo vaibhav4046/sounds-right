@@ -102,3 +102,16 @@ describe('server catalog', () => {
     expect(CATALOG.map((r) => r.id)).toEqual(loadRounds().map((r) => r.id));
   });
 });
+
+describe('sources', () => {
+  it('every true claim in a shipped round links to a source', () => {
+    const missing = loadRounds().flatMap((round) =>
+      round.slots.flatMap((slot) =>
+        slot.options
+          .filter((o) => o.kind === 'grounded' && !o.source)
+          .map((o) => `${round.id}/${o.id}`),
+      ),
+    );
+    expect(missing).toEqual([]);
+  });
+});

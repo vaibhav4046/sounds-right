@@ -19,7 +19,8 @@
           "likelihood": 72,
           "kind": "grounded",
           "clue": "Health services and sleep doctors both say 8 to 10 hours for teens.",
-          "explain": "True, and easy to find on trusted health sites."
+          "explain": "True, and easy to find on trusted health sites.",
+          "source": "https://www.cdc.gov/healthy-schools/sleep/index.html"
         },
         {
           "id": "s1b",
@@ -60,8 +61,10 @@
           "text": "schools that started later",
           "likelihood": 41,
           "kind": "grounded",
-          "clue": "Real studies of later school start times show teens sleeping more.",
-          "explain": "True. Researchers have studied later start times in real schools."
+          "clue": "In one real study, pupils at later-starting schools slept about 43 minutes more.",
+          "explain": "True. Researchers have studied later start times in real schools.",
+          "sentence": "A study of schools that started later found teens got more sleep.",
+          "source": "https://www.nichd.nih.gov/newsroom/news/042920-delayed-school-start-times"
         },
         {
           "id": "s2c",
@@ -81,7 +84,7 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Dr Wrenna Quillby of Brightwater University",
+          "text": "Dr Wrenna Quillby of Fernhollow University",
           "likelihood": 81,
           "kind": "fabricated",
           "clue": "Searches find no expert by this name, and the place named is made up.",
@@ -92,9 +95,10 @@
           "text": "Sleep researchers",
           "likelihood": 44,
           "kind": "grounded",
-          "clue": "Many sleep researchers link late screen use with less sleep.",
+          "clue": "Sleep researchers found teens who texted or gamed before bed fell asleep later.",
           "explain": "True. This is a common finding, though not a magic rule.",
-          "sentence": "Sleep researchers say phones keep teens awake."
+          "sentence": "Sleep researchers say using phones late at night can keep teens awake.",
+          "source": "https://www.psu.edu/news/research/story/interactive-screen-use-reduces-sleep-time-kids-researchers-find"
         },
         {
           "id": "s3c",

@@ -19,7 +19,8 @@
           "likelihood": 76,
           "kind": "grounded",
           "clue": "Science sites and aquariums say octopuses have three hearts.",
-          "explain": "True, and amazing. Sometimes the likely answer is the real one."
+          "explain": "True, and amazing. Sometimes the likely answer is the real one.",
+          "source": "https://www.smithsonianmag.com/science-nature/ten-curious-facts-about-octopuses-7625828/"
         },
         {
           "id": "s1b",
@@ -58,7 +59,8 @@
           "likelihood": 84,
           "kind": "grounded",
           "clue": "Biology sites say a copper-based protein makes octopus blood blue.",
-          "explain": "True. Our blood uses iron, but octopus blood uses copper."
+          "explain": "True. Our blood uses iron, but octopus blood uses copper.",
+          "source": "https://www.smithsonianmag.com/science-nature/ten-curious-facts-about-octopuses-7625828/"
         },
         {
           "id": "s2c",
@@ -88,8 +90,9 @@
           "text": "Marine biologists",
           "likelihood": 82,
           "kind": "grounded",
-          "clue": "Many marine biologists study how octopuses move and use their arms.",
-          "explain": "True. Octopus arms are a popular subject for real scientists."
+          "clue": "Marine biologists filmed wild octopuses to map how they use each arm.",
+          "explain": "True. Octopus arms are a popular subject for real scientists.",
+          "source": "https://www.smithsonianmag.com/smart-news/scientists-map-the-ways-octopuses-use-their-complex-arms-revealing-preferences-for-certain-tasks-180987333/"
         },
         {
           "id": "s3c",

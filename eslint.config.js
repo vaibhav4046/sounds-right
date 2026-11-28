@@ -14,6 +14,10 @@ export default tseslint.config(
     rules: hooks.configs.recommended.rules,
   },
   {
+    files: ['public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ['src/core/**/*.ts'],
     rules: {
       'no-restricted-imports': [
