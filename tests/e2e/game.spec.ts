@@ -153,7 +153,7 @@ test('4 spam clicks', async ({ page }) => {
   }
   await page.getByRole('button', { name: SEND }).click({ clickCount: 3, delay: 5 });
   await expect(page.locator('.claim')).toHaveCount(4);
-  await page.getByRole('button', { name: /Share/ }).click({ clickCount: 3, delay: 5 });
+  await page.getByRole('button', { name: /Post it/ }).click({ clickCount: 3, delay: 5 });
   await expect(page.locator('.score')).toBeVisible();
   await page.getByRole('button', { name: 'Next round' }).click({ clickCount: 3, delay: 5 });
   await expect(page.locator('.game-bar__title')).toHaveText('Round 2/6');
