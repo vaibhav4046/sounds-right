@@ -243,6 +243,24 @@ test('maker: validation errors, share, play from a fresh context', async ({ page
   await ctx.close();
 });
 
+test('shared round: server error page or no network shows a friendly message', async ({ page }) => {
+  const raw = /Unexpected token|is not valid JSON|Failed to fetch|NetworkError|Load failed/i;
+
+  await page.route('**/api/rounds**', (route) =>
+    route.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' }),
+  );
+  await page.goto('/#round/ABCD2');
+  await expect(page.getByRole('heading', { name: 'Could not open that round' })).toBeVisible();
+  expect(await page.locator('main').innerText()).not.toMatch(raw);
+
+  await page.unroute('**/api/rounds**');
+  await page.route('**/api/rounds**', (route) => route.abort('internetdisconnected'));
+  await page.goto('/#round/ABCD3');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Could not open that round' })).toBeVisible();
+  expect(await page.locator('main').innerText()).not.toMatch(raw);
+});
+
 test('landing has AI vs Humans and Round Maker sections', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'AI vs Humans' })).toBeVisible();
