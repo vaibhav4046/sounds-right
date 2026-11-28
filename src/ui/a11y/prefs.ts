@@ -14,13 +14,24 @@ export interface Prefs {
 const DEFAULTS: Prefs = { size: 'm', easy: false, motion: 'auto', rate: 0.95 };
 const KEY = 'sr:prefs';
 
-function isPrefs(value: unknown): value is Partial<Prefs> {
-  return typeof value === 'object' && value !== null;
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
+  allowed.includes(value as T) ? (value as T) : fallback;
+
+export function parsePrefs(stored: unknown): Prefs {
+  if (typeof stored !== 'object' || stored === null) return DEFAULTS;
+  const raw = stored as Record<string, unknown>;
+  const rate =
+    typeof raw.rate === 'number' && raw.rate >= 0.5 && raw.rate <= 1.5 ? raw.rate : DEFAULTS.rate;
+  return {
+    size: oneOf(raw.size, ['m', 'l', 'xl'] as const, DEFAULTS.size),
+    easy: raw.easy === true,
+    motion: oneOf(raw.motion, ['auto', 'reduce', 'full'] as const, DEFAULTS.motion),
+    rate,
+  };
 }
 
 export function loadPrefs(): Prefs {
-  const stored = readStore(KEY);
-  return isPrefs(stored) ? { ...DEFAULTS, ...stored } : DEFAULTS;
+  return parsePrefs(readStore(KEY));
 }
 
 export function applyPrefs(prefs: Prefs) {

@@ -1,4 +1,4 @@
-import { emptyProgress, type Progress } from '../core/rewards';
+import { BADGES, emptyProgress, type BadgeId, type Progress } from '../core/rewards';
 
 export function readStore(key: string): unknown {
   try {
@@ -18,12 +18,29 @@ export function writeStore(key: string, value: unknown) {
 }
 
 const PROGRESS_KEY = 'sr:progress';
+const BADGE_IDS = new Set<string>(BADGES.map((badge) => badge.id));
+
+export const count = (value: unknown, fallback = 0) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
+
+export function parseProgress(stored: unknown): Progress {
+  if (typeof stored !== 'object' || stored === null) return emptyProgress;
+  const raw = stored as Record<string, unknown>;
+  const badges = Array.isArray(raw.badges)
+    ? raw.badges.filter((id): id is BadgeId => typeof id === 'string' && BADGE_IDS.has(id))
+    : [];
+  return {
+    streak: count(raw.streak),
+    bestStreak: count(raw.bestStreak),
+    lastDay: typeof raw.lastDay === 'string' ? raw.lastDay : null,
+    totalStars: count(raw.totalStars),
+    roundsPlayed: count(raw.roundsPlayed),
+    badges: [...new Set(badges)],
+  };
+}
 
 export function loadProgress(): Progress {
-  const stored = readStore(PROGRESS_KEY);
-  if (typeof stored !== 'object' || stored === null) return emptyProgress;
-  const merged = { ...emptyProgress, ...stored } as Progress;
-  return Array.isArray(merged.badges) ? merged : { ...merged, badges: [] };
+  return parseProgress(readStore(PROGRESS_KEY));
 }
 
 export function saveProgress(progress: Progress) {
