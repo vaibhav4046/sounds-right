@@ -95,15 +95,23 @@ export function App() {
     if (view !== 'shared') return;
     const code = sharedCodeFromHash();
     if (!code) return setSharedError('That share code does not look right.');
+    const fallback = 'That round could not be loaded. Check your connection and try again.';
     fetch(`/api/rounds?code=${code}`)
       .then(async (response) => {
-        const json = (await response.json()) as { round?: unknown; error?: string };
+        // An error page from the host or proxy is not JSON, so never show the parse error.
+        const json = (await response.json().catch(() => ({}))) as {
+          round?: unknown;
+          error?: string;
+        };
         const checked = checkSharedRound(json.round);
-        if (!response.ok || 'error' in checked)
-          throw new Error(json.error ?? 'That round could not be loaded.');
+        if (!response.ok || 'error' in checked) {
+          setSharedError(typeof json.error === 'string' ? json.error : fallback);
+          return;
+        }
         playCustom(checked.round, true);
       })
-      .catch((problem: Error) => setSharedError(problem.message));
+      // Network failures ("Failed to fetch") are browser wording, not something a pupil can act on.
+      .catch(() => setSharedError(fallback));
   }, [view]);
 
   const exit = useCallback(() => {
