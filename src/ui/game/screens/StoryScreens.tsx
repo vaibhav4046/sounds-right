@@ -13,6 +13,8 @@ interface ModeSelectProps {
   dailyTopic: string;
   isDailyDone: boolean;
   storyLength: number;
+  resumeLabel: string | null;
+  onResume: () => void;
   onStart: (mode: Mode, classCode?: string) => void;
   onLocker: () => void;
 }
@@ -65,6 +67,8 @@ export function ModeSelect({
   dailyTopic,
   isDailyDone,
   storyLength,
+  resumeLabel,
+  onResume,
   onStart,
   onLocker,
 }: ModeSelectProps) {
@@ -76,12 +80,22 @@ export function ModeSelect({
         Pick your game
       </h1>
       <div className="mode-grid">
+        {resumeLabel && (
+          <button
+            className="mode-card mode-card--story mode-card--resume"
+            type="button"
+            onClick={onResume}
+          >
+            <span className="pixel mode-card__name">Carry on</span>
+            <span>{resumeLabel}. Your stars so far are saved.</span>
+          </button>
+        )}
         <button
           className="mode-card mode-card--story"
           type="button"
           onClick={() => onStart('story')}
         >
-          <span className="pixel mode-card__name">Story</span>
+          <span className="pixel mode-card__name">{resumeLabel ? 'New story' : 'Story'}</span>
           <span>{storyLength} rounds with Leo</span>
         </button>
         <button

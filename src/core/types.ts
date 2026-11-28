@@ -84,4 +84,5 @@ export type Action =
   | { type: 'CHECK'; slotId: string }
   | { type: 'DECIDE'; decision: Decision }
   | { type: 'NEXT_ROUND' }
-  | { type: 'RESTART' };
+  | { type: 'RESTART' }
+  | { type: 'RESUME'; state: GameState };

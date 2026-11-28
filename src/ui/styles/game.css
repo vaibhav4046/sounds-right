@@ -1098,3 +1098,18 @@
     padding: 12px;
   }
 }
+
+/* Results: missed stars are shown as what to try next, never as a fail mark. */
+.rules__next-title {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+}
+
+.rule--tip {
+  opacity: 0.9;
+}
+
+.honest-note {
+  margin-top: 10px;
+  font-weight: 700;
+}

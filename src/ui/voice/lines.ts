@@ -9,7 +9,7 @@ export const VOICE_LINES: Record<string, VoiceLine> = {
   'pip-title': { speaker: 'pip', text: 'Want to see how I write?' },
   'pip-intro': { speaker: 'pip', text: 'I write fast. I sound sure. I am not always right.' },
   'pip-write': { speaker: 'pip', text: 'Which words sound most likely?' },
-  'pip-hedge': { speaker: 'pip', text: 'Honest... but it sounds dull. I rarely say that.' },
+  'pip-hedge': { speaker: 'pip', text: 'Honest! Real AI rarely admits it is not sure.' },
   'pip-likely': { speaker: 'pip', text: 'Ooh. That sounds SO real.' },
   'pip-maybe': { speaker: 'pip', text: 'Hmm. That could work.' },
   'pip-article': { speaker: 'pip', text: 'Done! Sounds convincing, right?' },
