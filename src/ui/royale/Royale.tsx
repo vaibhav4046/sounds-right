@@ -24,6 +24,7 @@ import {
   loadSeat,
   RoyaleError,
   useRoyaleRoom,
+  warmUp,
   type Move,
   type Seat,
 } from './client';
@@ -64,6 +65,7 @@ function Home({
   };
 
   const autoJoined = useRef(false);
+  useEffect(warmUp, []);
   useEffect(() => {
     if (autoJoined.current || !initialCode || !normalizeCode(initialCode)) return;
     autoJoined.current = true;
@@ -144,6 +146,7 @@ function PlayerChips({ players, highlight }: { players: RoyalePlayer[]; highligh
         <li key={player.id} className={player.id === highlight ? 'is-me' : ''}>
           <Pip scale={2} tracking={false} look={lookOf(player)} label="" />
           <span>{player.name}</span>
+          {player.bot && <span className="bot-tag">practice</span>}
         </li>
       ))}
     </ul>
@@ -175,6 +178,15 @@ function Lobby({ room, me, send }: { room: RoyaleState; me: string; send: (move:
           {players.length} player{players.length === 1 ? '' : 's'} in the room
         </h2>
         <PlayerChips players={players} highlight={me} />
+        {isHost && players.length < 9 && (
+          <button
+            className="btn btn--ghost"
+            type="button"
+            onClick={() => send({ type: 'bots', count: 3 })}
+          >
+            🤖 Add 3 practice bots
+          </button>
+        )}
         {isHost ? (
           <button
             className="btn btn--mint btn--big"

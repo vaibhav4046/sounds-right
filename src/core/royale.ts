@@ -1,7 +1,7 @@
 import { storyOrder } from './daily';
-import { convincingScore, scoreRound } from './scoring';
+import { convincingScore, evidenceDecision, scoreRound } from './scoring';
 import { hashString } from './shuffle';
-import type { Decision, Outcome, Round } from './types';
+import type { Decision, Outcome, Round, SlotType } from './types';
 
 export type RoyalePhase = 'lobby' | 'write' | 'check' | 'results' | 'podium';
 export type Role = 'ai' | 'human';
@@ -17,6 +17,7 @@ export interface RoyalePlayer {
   points: number;
   joinedAt: number;
   seenAt: number;
+  bot?: boolean;
 }
 
 export interface RoyaleVerdict {
@@ -44,6 +45,7 @@ export interface RoyaleState {
 export type RoyaleAction =
   | { type: 'join'; player: RoyalePlayer }
   | { type: 'start'; id: string }
+  | { type: 'bots'; id: string; bots: RoyalePlayer[] }
   | { type: 'article'; id: string; picks: Record<string, string> }
   | { type: 'verdict'; id: string; checked: string[]; decision: Decision }
   | { type: 'next'; id: string }
@@ -108,24 +110,75 @@ export function waitingFor(state: RoyaleState): string[] {
   return [];
 }
 
-function beginRound(state: RoyaleState, round: number): RoyaleState {
-  return {
-    ...state,
-    phase: 'write',
-    round,
-    roles: assignRoles(playerIds(state), round),
-    articles: {},
-    assignments: {},
-    verdicts: {},
-    roundPoints: {},
-  };
+const CHECK_ORDER: SlotType[] = ['statistic', 'expert', 'quote', 'claim'];
+
+export function botArticle(round: Round): Record<string, string> {
+  return Object.fromEntries(
+    round.slots.map((slot) => {
+      const best = slot.options.reduce((top, o) => (o.likelihood > top.likelihood ? o : top));
+      return [slot.id, best.id];
+    }),
+  );
+}
+
+export function botVerdict(round: Round, picks: Record<string, string>) {
+  const checked = [...round.slots]
+    .sort((a, b) => CHECK_ORDER.indexOf(a.type) - CHECK_ORDER.indexOf(b.type))
+    .slice(0, round.checksAllowed)
+    .map((slot) => slot.id);
+  const kinds = checked.flatMap((id) => {
+    const slot = round.slots.find((s) => s.id === id);
+    const option = slot?.options.find((o) => o.id === picks[id]);
+    return option ? [option.kind] : [];
+  });
+  return { checked, decision: evidenceDecision(kinds) };
+}
+
+function autoPlay(state: RoyaleState, rounds: readonly Round[]): RoyaleState {
+  const round = currentRoyaleRound(state, rounds);
+  if (!round) return state;
+  const isBot = (id: string) => state.players[id]?.bot === true;
+  if (state.phase === 'write') {
+    const articles = { ...state.articles };
+    for (const id of idsWithRole(state, 'ai'))
+      if (isBot(id) && !articles[id]) articles[id] = botArticle(round);
+    return settle({ ...state, articles }, rounds);
+  }
+  if (state.phase === 'check') {
+    const verdicts = { ...state.verdicts };
+    for (const [humanId, aiId] of Object.entries(state.assignments)) {
+      const picks = state.articles[aiId];
+      if (!isBot(humanId) || verdicts[humanId] || !picks) continue;
+      const { checked, decision } = botVerdict(round, picks);
+      const result = scoreRound(round, picks, checked, decision);
+      verdicts[humanId] = { checked, decision, stars: result.stars, outcome: result.outcome };
+    }
+    return settle({ ...state, verdicts }, rounds);
+  }
+  return state;
+}
+
+function beginRound(state: RoyaleState, round: number, rounds: readonly Round[]): RoyaleState {
+  return autoPlay(
+    {
+      ...state,
+      phase: 'write',
+      round,
+      roles: assignRoles(playerIds(state), round),
+      articles: {},
+      assignments: {},
+      verdicts: {},
+      roundPoints: {},
+    },
+    rounds,
+  );
 }
 
 function toCheck(state: RoyaleState, rounds: readonly Round[]): RoyaleState {
   const writers = idsWithRole(state, 'ai').filter((id) => state.articles[id]);
   const assignments = assignHumans(idsWithRole(state, 'human'), writers);
   const next = { ...state, phase: 'check' as const, assignments };
-  return Object.keys(assignments).length === 0 ? toResults(next, rounds) : next;
+  return Object.keys(assignments).length === 0 ? toResults(next, rounds) : autoPlay(next, rounds);
 }
 
 function toResults(state: RoyaleState, rounds: readonly Round[]): RoyaleState {
@@ -214,7 +267,17 @@ export function reduceRoyale(
       return leave(state, action.id, rounds);
     case 'start':
       if (action.id !== state.hostId || state.phase !== 'lobby') return state;
-      return Object.keys(state.players).length < MIN_PLAYERS ? state : beginRound(state, 0);
+      return Object.keys(state.players).length < MIN_PLAYERS ? state : beginRound(state, 0, rounds);
+    case 'bots': {
+      if (action.id !== state.hostId || state.phase !== 'lobby') return state;
+      const room = MAX_PLAYERS - Object.keys(state.players).length;
+      const added = action.bots
+        .slice(0, Math.max(0, room))
+        .map((bot) => [bot.id, { ...bot, bot: true }]);
+      return added.length === 0
+        ? state
+        : { ...state, players: { ...state.players, ...Object.fromEntries(added) } };
+    }
     case 'article':
       if (state.phase !== 'write' || state.roles[action.id] !== 'ai' || state.articles[action.id])
         return state;
@@ -243,7 +306,7 @@ export function reduceRoyale(
       if (state.phase === 'check') return toResults(state, rounds);
       if (state.phase === 'results') {
         return state.round + 1 < state.roundCount
-          ? beginRound(state, state.round + 1)
+          ? beginRound(state, state.round + 1, rounds)
           : { ...state, phase: 'podium' };
       }
       return state;

@@ -13,15 +13,41 @@ const POLL_MS = 1500;
 
 export class RoyaleError extends Error {}
 
+const RETRY_DELAYS = [400, 1200];
+
+async function fetchWithRetry(url: string, init: RequestInit, retries: number): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, init);
+      if (response.status < 500 || attempt >= retries) return response;
+    } catch (problem) {
+      if (attempt >= retries) throw problem;
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS[attempt] ?? 1500));
+  }
+}
+
+export function warmUp() {
+  void fetch('/api/royale?code=WAKE').catch(() => undefined);
+}
+
 async function call<T>(body?: unknown, code?: string): Promise<T> {
-  const response = await fetch(
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new RoyaleError(
+      'You are offline. Story, Daily and Class modes still work without internet.',
+    );
+  }
+  const response = await fetchWithRetry(
     body ? '/api/royale' : `/api/royale?code=${encodeURIComponent(code ?? '')}`,
     {
       method: body ? 'POST' : 'GET',
       headers: body ? { 'content-type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     },
-  );
+    body ? 0 : RETRY_DELAYS.length,
+  ).catch(() => {
+    throw new RoyaleError('Could not reach the game server. Check the Wi-Fi and try again.');
+  });
   const json = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok) throw new RoyaleError(json.error ?? 'Could not reach the game server.');
   return json;
@@ -61,6 +87,7 @@ export async function joinRoom(code: string, look: PipLook): Promise<Joined> {
 
 export type Move =
   | { type: 'start' | 'next' | 'leave' }
+  | { type: 'bots'; count: number }
   | { type: 'article'; picks: Record<string, string> }
   | { type: 'verdict'; checked: string[]; decision: 'share' | 'hold' | 'ask' };
 

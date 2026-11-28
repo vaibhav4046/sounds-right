@@ -197,3 +197,55 @@ describe('fairness and safety', () => {
     expect(reduceRoyale(state, { type: 'leave', id: 'ghost' }, rounds)).toBe(state);
   });
 });
+
+describe('practice bots', () => {
+  const bots = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...player(`b${i}`, 100 + i), name: `Bot ${i}` }));
+
+  it('lets one host play a full game with only their own moves', () => {
+    let state = run(room(1), [
+      { type: 'bots', id: 'p0', bots: bots(3) },
+      { type: 'start', id: 'p0' },
+    ]);
+    for (let r = 0; r < 3; r++) {
+      if (state.phase === 'write' && state.roles.p0 === 'ai') {
+        state = run(state, [{ type: 'article', id: 'p0', picks: ALL_FAKE }]);
+      }
+      if (state.phase === 'check' && state.assignments.p0) {
+        state = run(state, [
+          { type: 'verdict', id: 'p0', checked: ['s2', 's3'], decision: 'hold' },
+        ]);
+      }
+      expect(state.phase).toBe('results');
+      expect(Object.keys(state.roundPoints).length).toBeGreaterThan(0);
+      state = run(state, [{ type: 'next', id: 'p0' }]);
+    }
+    expect(state.phase).toBe('podium');
+  });
+
+  it('bots write the most likely article and decide from evidence', () => {
+    let state = run(room(1), [
+      { type: 'bots', id: 'p0', bots: bots(2) },
+      { type: 'start', id: 'p0' },
+    ]);
+    const botAi = Object.keys(state.roles).find((id) => state.roles[id] === 'ai' && id !== 'p0');
+    if (botAi) expect(state.articles[botAi]).toEqual(ALL_FAKE);
+    state = run(
+      state,
+      state.roles.p0 === 'ai' ? [{ type: 'article', id: 'p0', picks: ALL_FAKE }] : [],
+    );
+    const botVerdicts = Object.entries(state.verdicts).filter(([id]) => id !== 'p0');
+    expect(botVerdicts.every(([, v]) => v.decision === 'hold' && v.checked[0] === 's2')).toBe(true);
+  });
+
+  it('only the host can add bots, and only in the lobby', () => {
+    const lobby = room(2);
+    expect(reduceRoyale(lobby, { type: 'bots', id: 'p1', bots: bots(2) }, rounds)).toBe(lobby);
+    const started = run(lobby, [{ type: 'start', id: 'p0' }]);
+    expect(reduceRoyale(started, { type: 'bots', id: 'p0', bots: bots(2) }, rounds)).toBe(started);
+    const full = run(room(MAX_PLAYERS), []);
+    expect(reduceRoyale(full, { type: 'bots', id: 'p0', bots: bots(2) }, rounds)).toBe(full);
+    const withBots = run(lobby, [{ type: 'bots', id: 'p0', bots: bots(2) }]);
+    expect(Object.values(withBots.players).filter((p) => p.bot)).toHaveLength(2);
+  });
+});

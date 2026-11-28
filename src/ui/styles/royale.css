@@ -549,3 +549,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.bot-tag {
+  padding: 0 6px;
+  font-size: 0.75em;
+  background: var(--ink);
+  color: var(--teal);
+}
