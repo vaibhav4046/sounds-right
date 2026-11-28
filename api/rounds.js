@@ -113,6 +113,43 @@ function stringsIn(value) {
   if (value && typeof value === "object") return Object.values(value).flatMap(stringsIn);
   return [];
 }
+var FIELD_NAMES = {
+  topic: "the topic",
+  headline: "the headline",
+  intro: "the intro",
+  friend: "your friend's name",
+  friendMessage: "your friend's message",
+  lesson: "the lesson",
+  prompt: "the sentence with a ___ gap",
+  text: "the option",
+  clue: '"What a search would show"',
+  explain: '"Why"'
+};
+var CUSTOM_MESSAGES = [
+  [/needs a made-up option/, 'needs at least one "Made up" option'],
+  [/needs a true or hedged option/, 'needs a "True" or "Not sure" option'],
+  [/one hedge max/, 'can have only one "Not sure" option, and its bar must be 30 or lower'],
+  [/exactly one ___/, "the sentence needs exactly one ___ gap"],
+  [/8 words or fewer/, "keep the option to 8 words or fewer"]
+];
+var capitalise = (text2) => text2.charAt(0).toUpperCase() + text2.slice(1);
+function friendlyIssue(issue) {
+  const [first, slot, second, option] = issue.path;
+  if (issue.path.length === 0) return "That round could not be read.";
+  const where = [
+    first === "slots" && typeof slot === "number" ? `part ${slot + 1}` : null,
+    second === "options" && typeof option === "number" ? `option ${option + 1}` : null
+  ].filter(Boolean);
+  const prefix = where.length > 0 ? `${capitalise(where.join(", "))}: ` : "";
+  const field = FIELD_NAMES[String(issue.path[issue.path.length - 1])];
+  if (issue.code === "custom") {
+    const known = CUSTOM_MESSAGES.find(([pattern]) => pattern.test(issue.message));
+    return capitalise(`${prefix}${known ? known[1] : issue.message}.`);
+  }
+  if (issue.code === "too_small" && issue.type === "string" && field)
+    return capitalise(`${prefix}fill in ${field}.`);
+  return capitalise(`${prefix}check ${field ?? "this part"}.`);
+}
 var PERSONAL_INFO = [
   {
     pattern: /https?:\/\/|www\.|\.(com|net|org|co\.uk)\b/i,
@@ -132,7 +169,9 @@ function checkSharedRound(raw) {
   try {
     if ((JSON.stringify(raw)?.length ?? 0) > MAX_ROUND_CHARS)
       return { error: "That round is too long to share. Keep each box short." };
-    const round = parseRound(raw, "Your round");
+    const parsed = roundSchema.safeParse(raw);
+    if (!parsed.success) return { error: friendlyIssue(parsed.error.issues[0]) };
+    const round = parsed.data;
     if (stringsIn(round).some((text3) => text3.length > MAX_FIELD_CHARS))
       return { error: `Keep each box under ${MAX_FIELD_CHARS} characters.` };
     const banned = bannedWordsIn(round);
@@ -147,10 +186,8 @@ function checkSharedRound(raw) {
       if (rule.pattern.test(target)) return { error: rule.reason };
     }
     return { round: { ...round, id: `shared-${round.id}`.slice(0, 60) } };
-  } catch (problem) {
-    return {
-      error: problem instanceof ContentError ? problem.details[0] ?? problem.message : "That round could not be read."
-    };
+  } catch {
+    return { error: "That round could not be read." };
   }
 }
 
