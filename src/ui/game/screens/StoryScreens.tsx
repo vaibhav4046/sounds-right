@@ -99,6 +99,10 @@ export function ModeSelect({
           <span>AI vs Humans · QR code · any device</span>
         </a>
         <ClassCard onJoin={(code) => onStart('story', code)} />
+        <a className="mode-card mode-card--maker" href="#make">
+          <span className="pixel mode-card__name">Make</span>
+          <span>Write your own round and share it</span>
+        </a>
         <button className="mode-card mode-card--locker" type="button" onClick={onLocker}>
           <span className="pixel mode-card__name">Pip’s locker</span>
           <span>Colours, eyes, crowns and more</span>

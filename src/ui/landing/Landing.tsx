@@ -178,6 +178,45 @@ export function Landing({ progress, rounds, onPlay, onLocker }: LandingProps) {
           </a>
         </section>
 
+        <section className="maker-strip" aria-labelledby="maker-title">
+          <div>
+            <p className="kicker pixel">Create</p>
+            <h2 id="maker-title">Make your own round</h2>
+            <p>
+              Write a round about anything you love: games, sport, music, animals. Mix true facts
+              with made-up ones, then share a code so friends can play it.
+            </p>
+          </div>
+          <div className="maker-strip__actions">
+            <a className="btn btn--mint btn--big" href="#make">
+              Open Round Maker
+            </a>
+            <form
+              className="class-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const code = new FormData(event.currentTarget).get('round');
+                if (typeof code === 'string' && code.trim())
+                  window.location.hash = `round/${code.trim().toUpperCase()}`;
+              }}
+            >
+              <label className="sr-only" htmlFor="round-code">
+                Shared round code
+              </label>
+              <input
+                id="round-code"
+                name="round"
+                className="class-input pixel"
+                placeholder="CODE"
+                maxLength={10}
+              />
+              <button className="btn btn--ghost" type="submit">
+                Play
+              </button>
+            </form>
+          </div>
+        </section>
+
         <section className="pip-lab" id="pip" aria-labelledby="pip-title">
           <Pip3D scale={10} mood="smug" />
           <div className="pip-lab__copy">

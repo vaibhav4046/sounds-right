@@ -7,6 +7,8 @@ import { usePrefs } from './a11y/prefs';
 import { Game } from './game/Game';
 import { Landing } from './landing/Landing';
 import { Royale } from './royale/Royale';
+import { RoundMaker } from './maker/RoundMaker';
+import { checkSharedRound } from '../content/share';
 import { Pip } from './pixel/Pip';
 import { loadProgress, readStore, writeStore } from './storage';
 import { PipLocker } from './game/PipLocker';
@@ -31,13 +33,16 @@ function tryLoad(): Loaded {
 
 const LOOK_KEY = 'sr:pip';
 
-type View = 'landing' | 'play' | 'royale';
+type View = 'landing' | 'play' | 'royale' | 'make' | 'shared';
+const VIEW_PREFIXES: [string, View][] = [
+  ['#royale', 'royale'],
+  ['#play', 'play'],
+  ['#make', 'make'],
+  ['#round', 'shared'],
+];
 const viewFromHash = (): View =>
-  window.location.hash.startsWith('#royale')
-    ? 'royale'
-    : window.location.hash.startsWith('#play')
-      ? 'play'
-      : 'landing';
+  VIEW_PREFIXES.find(([prefix]) => window.location.hash.startsWith(prefix))?.[1] ?? 'landing';
+const sharedCodeFromHash = () => normalizeCode(window.location.hash.slice('#round/'.length));
 const royaleCodeFromHash = () => window.location.hash.match(/^#royale\/([A-Za-z0-9]+)/)?.[1] ?? '';
 const classFromHash = () =>
   normalizeCode(window.location.hash.match(/^#play\/class\/([A-Za-z0-9]+)/)?.[1] ?? '');
@@ -54,6 +59,8 @@ export function App() {
     sanitizeLook(readStore(LOOK_KEY), loadProgress()),
   );
   const [isLockerOpen, setLockerOpen] = useState(false);
+  const [customRounds, setCustomRounds] = useState<Round[] | null>(null);
+  const [sharedError, setSharedError] = useState<string | null>(null);
 
   const changeLook = (part: AvatarPart, id: string) =>
     setLook((current) => {
@@ -76,7 +83,32 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const playCustom = (round: Round, keepLink = false) => {
+    setCustomRounds([round]);
+    setStartMode('story');
+    if (!keepLink) window.location.hash = 'play';
+    setView('play');
+    window.scrollTo({ top: 0 });
+  };
+
+  useEffect(() => {
+    if (view !== 'shared') return;
+    const code = sharedCodeFromHash();
+    if (!code) return setSharedError('That share code does not look right.');
+    fetch(`/api/rounds?code=${code}`)
+      .then(async (response) => {
+        const json = (await response.json()) as { round?: unknown; error?: string };
+        const checked = checkSharedRound(json.round);
+        if (!response.ok || 'error' in checked)
+          throw new Error(json.error ?? 'That round could not be loaded.');
+        playCustom(checked.round, true);
+      })
+      .catch((problem: Error) => setSharedError(problem.message));
+  }, [view]);
+
   const exit = useCallback(() => {
+    setCustomRounds(null);
+    setSharedError(null);
     setStartMode(null);
     history.pushState(null, '', window.location.pathname);
     setView('landing');
@@ -97,10 +129,21 @@ export function App() {
     <PipLookContext.Provider value={look}>
       {view === 'royale' ? (
         <Royale rounds={content.rounds} initialCode={royaleCodeFromHash()} onExit={exit} />
+      ) : view === 'make' ? (
+        <RoundMaker onPlay={(round) => playCustom(round)} onExit={exit} />
+      ) : view === 'shared' ? (
+        <main className="broken">
+          <Pip mood={sharedError ? 'oops' : 'think'} scale={8} tracking={false} />
+          <h1>{sharedError ? 'Could not open that round' : 'Loading the shared round…'}</h1>
+          {sharedError && <p>{sharedError}</p>}
+          <button className="btn" type="button" onClick={exit}>
+            Home
+          </button>
+        </main>
       ) : isPlaying ? (
         <Game
-          key={startMode ?? 'menu'}
-          rounds={content.rounds}
+          key={`${startMode ?? 'menu'}-${customRounds?.[0]?.id ?? 'main'}`}
+          rounds={customRounds ?? content.rounds}
           progress={progress}
           prefs={prefs}
           startMode={startMode}
