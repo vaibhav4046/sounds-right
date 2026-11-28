@@ -89,6 +89,8 @@ describe('the schema rejects bad content', () => {
 
   it('spots unkind words', () => {
     expect(bannedWordsIn({ a: 'You were WRONG' })).toEqual(['wrong']);
+    expect(bannedWordsIn({ a: 'a failure', b: 'two liars' })).toEqual(['fail', 'liar']);
+    expect(bannedWordsIn({ a: 'Leo lifts a dumbbell', b: 'liaison' })).toEqual([]);
   });
 });
 

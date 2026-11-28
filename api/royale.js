@@ -346,6 +346,7 @@ function reduceRoyale(state, action, rounds) {
 
 // src/content/schema.ts
 import { z } from "zod";
+var BANNED = ["wrong", "stupid", "fail", "idiot", "dumb", "liar"];
 var wordCount = (text2) => text2.trim().split(/\s+/).length;
 var text = z.string().trim().min(1);
 var optionSchema = z.object({
@@ -409,6 +410,8 @@ var roundSchema = z.object({
     });
   }
 });
+var FORMS = "(?:s|es|ed|er|ers|est|ing|ure|ures|ly)?";
+var BANNED_PATTERNS = BANNED.map((word) => [word, new RegExp(`\\b${word}${FORMS}\\b`)]);
 function parseRound(raw, source) {
   const result = roundSchema.safeParse(raw);
   if (!result.success) {

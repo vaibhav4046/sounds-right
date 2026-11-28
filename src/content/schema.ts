@@ -75,9 +75,14 @@ export const roundSchema = z
     }
   });
 
+// Whole words plus their everyday forms ("fails", "failure", "liars"), so harmless
+// compounds such as "dumbbell" do not trip the check.
+const FORMS = '(?:s|es|ed|er|ers|est|ing|ure|ures|ly)?';
+const BANNED_PATTERNS = BANNED.map((word) => [word, new RegExp(`\\b${word}${FORMS}\\b`)] as const);
+
 export function bannedWordsIn(value: unknown): string[] {
   const strings = JSON.stringify(value).toLowerCase();
-  return BANNED.filter((word) => new RegExp(`\\b${word}`).test(strings));
+  return BANNED_PATTERNS.filter(([, pattern]) => pattern.test(strings)).map(([word]) => word);
 }
 
 export function parseRound(raw: unknown, source: string): Round {
