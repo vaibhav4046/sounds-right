@@ -40,15 +40,19 @@ describe('parsePrefs', () => {
       easy: false,
       motion: 'auto',
       rate: 0.95,
+      sound: true,
     });
   });
 
   it('keeps valid choices', () => {
-    expect(parsePrefs({ size: 'xl', easy: true, motion: 'reduce', rate: 1.2 })).toEqual({
+    expect(
+      parsePrefs({ size: 'xl', easy: true, motion: 'reduce', rate: 1.2, sound: false }),
+    ).toEqual({
       size: 'xl',
       easy: true,
       motion: 'reduce',
       rate: 1.2,
+      sound: false,
     });
   });
 });

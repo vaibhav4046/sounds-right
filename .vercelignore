@@ -1,0 +1,7 @@
+tests
+scripts
+.recordings
+test-results
+playwright-report
+coverage
+docs

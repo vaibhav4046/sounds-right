@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadRounds } from '../content/loader';
+import { normalizeCode } from '../core/classCode';
 import type { Progress } from '../core/rewards';
 import type { Mode, Round } from '../core/types';
 import { usePrefs } from './a11y/prefs';
@@ -30,6 +31,8 @@ function tryLoad(): Loaded {
 const LOOK_KEY = 'sr:pip';
 
 const isPlayHash = () => window.location.hash.startsWith('#play');
+const classFromHash = () =>
+  normalizeCode(window.location.hash.match(/^#play\/class\/([A-Za-z0-9]+)/)?.[1] ?? '');
 
 export function App() {
   const content = useMemo(tryLoad, []);
@@ -37,6 +40,7 @@ export function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [isPlaying, setPlaying] = useState(isPlayHash);
   const [startMode, setStartMode] = useState<Mode | null>(null);
+  const [startClass] = useState(classFromHash);
   const [look, setLook] = useState<PipLook>(() =>
     sanitizeLook(readStore(LOOK_KEY), loadProgress()),
   );
@@ -89,6 +93,7 @@ export function App() {
           progress={progress}
           prefs={prefs}
           startMode={startMode}
+          startClass={startClass}
           onProgress={setProgress}
           onPrefs={updatePrefs}
           onExit={exit}

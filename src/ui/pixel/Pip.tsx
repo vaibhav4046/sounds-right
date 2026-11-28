@@ -225,8 +225,9 @@ export function Pip({
       viewBox={`0 ${-TOP_SPACE} 25 ${21 + TOP_SPACE}`}
       width={25 * scale}
       height={(21 + TOP_SPACE) * scale}
-      role="img"
-      aria-label={label ?? 'Pip, the AI'}
+      role={label === '' ? undefined : 'img'}
+      aria-label={label === '' ? undefined : (label ?? 'Pip, the AI')}
+      aria-hidden={label === '' ? true : undefined}
     >
       <g className="pip__body">
         <Runs art={bodyArt} />

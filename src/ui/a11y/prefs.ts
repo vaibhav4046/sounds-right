@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { readStore, writeStore } from '../storage';
+import { setSoundEnabled } from './sound';
 
 export type TextSize = 'm' | 'l' | 'xl';
 export type MotionPref = 'auto' | 'reduce' | 'full';
@@ -9,9 +10,10 @@ export interface Prefs {
   easy: boolean;
   motion: MotionPref;
   rate: number;
+  sound: boolean;
 }
 
-const DEFAULTS: Prefs = { size: 'm', easy: false, motion: 'auto', rate: 0.95 };
+const DEFAULTS: Prefs = { size: 'm', easy: false, motion: 'auto', rate: 0.95, sound: true };
 const KEY = 'sr:prefs';
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -27,6 +29,7 @@ export function parsePrefs(stored: unknown): Prefs {
     easy: raw.easy === true,
     motion: oneOf(raw.motion, ['auto', 'reduce', 'full'] as const, DEFAULTS.motion),
     rate,
+    sound: raw.sound !== false,
   };
 }
 
@@ -39,6 +42,7 @@ export function applyPrefs(prefs: Prefs) {
   root.dataset.size = prefs.size;
   root.dataset.easy = String(prefs.easy);
   root.dataset.motion = prefs.motion;
+  setSoundEnabled(prefs.sound);
 }
 
 export function isMotionReduced(): boolean {

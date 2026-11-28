@@ -7,9 +7,9 @@ import { newlyUnlocked, type AvatarItem } from '../../core/avatar';
 import { outcomeFor, verdictForKind } from '../../core/scoring';
 import { hashString, shuffleOptions } from '../../core/shuffle';
 import { classSeed } from '../../core/classCode';
-import type { Decision, GameState, Mode, Option, Round } from '../../core/types';
+import type { Decision, GameState, Mode, Option, Round, RoundResult } from '../../core/types';
 import type { Prefs } from '../a11y/prefs';
-import { canSpeak, speak, stopSpeaking } from '../a11y/speech';
+import { canSpeak, isSpeaking, speak, stopSpeaking } from '../a11y/speech';
 import { Pip, type PipMood } from '../pixel/Pip';
 import { PixelSprite } from '../pixel/PixelSprite';
 import { STAR } from '../pixel/sprites';
@@ -21,12 +21,17 @@ import { OUTCOME_COPY, RevealScreen } from './screens/RevealScreen';
 import { ArticleScreen, IntroScreen, ModeSelect } from './screens/StoryScreens';
 import { WriteScreen } from './screens/WriteScreen';
 import { VERDICT_LABEL } from './widgets';
+import { playLine, stopLine } from '../a11y/voice';
+import { lineText } from '../voice/lines';
+import { playSfx } from '../a11y/sound';
+import { LiveBoard, useLiveRoom } from './LiveRoom';
 
 interface GameProps {
   rounds: Round[];
   progress: Progress;
   prefs: Prefs;
   startMode: Mode | null;
+  startClass: string | null;
   onProgress: (progress: Progress) => void;
   onPrefs: (patch: Partial<Prefs>) => void;
   onExit: () => void;
@@ -39,30 +44,39 @@ function pipFor(
   state: GameState,
   round: Round | undefined,
   hovered: Option | null,
-): { mood: PipMood; line: string } {
+): { mood: PipMood; voice: string } {
   switch (state.phase) {
     case 'title':
-      return { mood: 'idle', line: 'Want to see how I write?' };
+      return { mood: 'idle', voice: 'pip-title' };
     case 'intro':
-      return { mood: 'wow', line: 'I write fast. I sound sure. I am not always right.' };
+      return { mood: 'wow', voice: 'pip-intro' };
     case 'writing':
-      if (!hovered) return { mood: 'think', line: 'Which words sound most likely?' };
-      if (hovered.kind === 'hedged')
-        return { mood: 'think', line: 'Honest... but it sounds dull. I rarely say that.' };
-      if (hovered.likelihood >= 70) return { mood: 'smug', line: 'Ooh. That sounds SO real.' };
-      return { mood: 'think', line: 'Hmm. That could work.' };
+      if (!hovered) return { mood: 'think', voice: 'pip-write' };
+      if (hovered.kind === 'hedged') return { mood: 'think', voice: 'pip-hedge' };
+      return hovered.likelihood >= 70
+        ? { mood: 'smug', voice: 'pip-likely' }
+        : { mood: 'think', voice: 'pip-maybe' };
     case 'article':
-      return { mood: 'smug', line: 'Done! Sounds convincing, right?' };
+      return { mood: 'smug', voice: 'pip-article' };
     case 'chat':
-      return { mood: 'idle', line: 'I can’t tell what is true. Can you?' };
+      return { mood: 'idle', voice: 'pip-chat' };
     case 'reveal':
       return round && countFabricated(round, state.picks) > 0
-        ? { mood: 'oops', line: 'I made some of that up. I couldn’t tell!' }
-        : { mood: 'happy', line: 'All real this time. Nice.' };
+        ? { mood: 'oops', voice: 'pip-oops' }
+        : { mood: 'happy', voice: 'pip-real' };
     case 'end':
-      return { mood: 'happy', line: 'Spot it. Search it. Then share it.' };
+      return { mood: 'happy', voice: 'pip-end' };
   }
 }
+
+const PHASE_VOICE: Partial<Record<GameState['phase'], (result?: RoundResult) => string>> = {
+  intro: () => 'pip-intro',
+  writing: () => 'pip-write',
+  article: () => 'pip-article',
+  chat: () => 'leo-check',
+  reveal: (result) => (result ? `outcome-${result.outcome}` : 'pip-oops'),
+  end: () => 'guide-ten',
+};
 
 function ignoreRepeatTaps(event: React.MouseEvent) {
   if (event.detail > 1) {
@@ -94,6 +108,7 @@ export function Game({
   progress,
   prefs,
   startMode,
+  startClass,
   onProgress,
   onPrefs,
   onExit,
@@ -112,6 +127,7 @@ export function Game({
   );
   const [hovered, setHovered] = useState<Option | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [isReading, setReading] = useState(false);
   const [panel, setPanel] = useState<'settings' | 'teacher' | null>(null);
   const [newBadges, setNewBadges] = useState<BadgeId[]>([]);
   const [unlocked, setUnlocked] = useState<AvatarItem[]>([]);
@@ -146,9 +162,9 @@ export function Game({
   };
 
   useEffect(() => {
-    if (startMode && !startedRef.current) {
+    if ((startMode || startClass) && !startedRef.current) {
       startedRef.current = true;
-      start(startMode);
+      start(startMode ?? 'story', startClass);
     }
   });
 
@@ -159,6 +175,14 @@ export function Game({
     stopSpeaking();
   }, [state.phase, state.slotIndex, state.roundIndex]);
 
+  const latest = state.results[state.results.length - 1];
+  useEffect(() => {
+    const voiceFor = PHASE_VOICE[state.phase];
+    if (voiceFor && !(state.phase === 'writing' && state.slotIndex > 0)) playLine(voiceFor(latest));
+  }, [state.phase, state.slotIndex, state.roundIndex, latest]);
+
+  useEffect(() => stopLine, []);
+
   useEffect(() => {
     if (state.phase !== 'end' || recordedRef.current) return;
     recordedRef.current = true;
@@ -167,8 +191,11 @@ export function Game({
     if (state.mode === 'daily') writeStore(DAILY_KEY, today);
     saveProgress(recorded.progress);
     onProgress(recorded.progress);
+    const freshUnlocks = newlyUnlocked(progress, recorded.progress);
     setNewBadges(recorded.newBadges);
-    setUnlocked(newlyUnlocked(progress, recorded.progress));
+    setUnlocked(freshUnlocks);
+    if (recorded.newBadges.length > 0) playSfx('badge');
+    else if (freshUnlocks.length > 0) playSfx('unlock');
   }, [state.phase, state.mode, state.results, rounds.length, progress, today, onProgress]);
 
   const check = (slotId: string) => {
@@ -177,18 +204,29 @@ export function Game({
     const slot = round?.slots.find((s) => s.id === slotId);
     const option = slot?.options.find((o) => o.id === state.picks[slotId]);
     if (option && before < (round?.checksAllowed ?? 0)) {
-      const verdict = VERDICT_LABEL[verdictForKind(option.kind)];
+      const verdictKey = verdictForKind(option.kind);
+      const verdict = VERDICT_LABEL[verdictKey];
       setAnnouncement(`${verdict.word}. ${option.clue}`);
+      playSfx(verdictKey === 'found' ? 'found' : verdictKey === 'not_found' ? 'fake' : 'unclear');
     }
   };
 
   const decide = (decision: Decision) => {
     dispatch({ type: 'DECIDE', decision });
+    playSfx(decision === 'share' ? 'post' : decision);
     const fakes = round ? countFabricated(round, state.picks) : 0;
     setAnnouncement(OUTCOME_COPY[outcomeFor(decision, fakes)].title);
   };
 
-  const readScreen = () => speak(stageRef.current?.innerText ?? '', prefs.rate);
+  const readScreen = () => {
+    if (isSpeaking()) {
+      stopSpeaking();
+      setReading(false);
+      return;
+    }
+    speak(stageRef.current?.innerText ?? '', prefs.rate, () => setReading(false));
+    setReading(true);
+  };
   const exit = () => {
     stopSpeaking();
     dispatch({ type: 'RESTART' });
@@ -197,6 +235,7 @@ export function Game({
 
   const isLastRound = state.roundIndex >= state.order.length - 1;
   const starsSoFar = state.results.reduce((sum, r) => sum + r.stars, 0);
+  const liveRoom = useLiveRoom(session.classCode, starsSoFar, state.results.length);
 
   return (
     <div className={`game phase-${state.phase}`}>
@@ -215,25 +254,25 @@ export function Game({
           <PixelSprite art={STAR} scale={2} /> {starsSoFar}
         </span>
         {canSpeak() && (
-          <>
-            <button
-              className="btn btn--ghost btn--icon"
-              type="button"
-              onClick={readScreen}
-              aria-label="Read this screen aloud"
-            >
-              🔊
-            </button>
-            <button
-              className="btn btn--ghost btn--icon"
-              type="button"
-              onClick={stopSpeaking}
-              aria-label="Stop reading"
-            >
-              ⏹
-            </button>
-          </>
+          <button
+            className="btn btn--ghost btn--icon"
+            type="button"
+            onClick={readScreen}
+            aria-pressed={isReading}
+            aria-label={isReading ? 'Stop reading' : 'Read this screen aloud'}
+          >
+            {isReading ? '⏹' : '🔊'}
+          </button>
         )}
+        <button
+          className="btn btn--ghost btn--icon"
+          type="button"
+          onClick={() => onPrefs({ sound: !prefs.sound })}
+          aria-pressed={prefs.sound}
+          aria-label="Sound effects"
+        >
+          {prefs.sound ? '🔈' : '🔇'}
+        </button>
         <button
           className="btn btn--ghost btn--icon"
           type="button"
@@ -246,10 +285,13 @@ export function Game({
 
       <div className="game-body">
         <aside className="pip-dock">
-          <p className="speech pixel" key={pip.line}>
-            {pip.line}
+          <p className="speech pixel" key={pip.voice}>
+            {lineText(pip.voice)}
           </p>
           <Pip mood={pip.mood} scale={6} />
+          {liveRoom && session.classCode && (
+            <LiveBoard code={session.classCode} me={liveRoom.me} board={liveRoom.board} />
+          )}
         </aside>
 
         <main
@@ -282,7 +324,10 @@ export function Game({
               state={state}
               onHover={setHovered}
               onSpeak={(text) => speak(text, prefs.rate)}
-              onPick={(option: Option) => dispatch({ type: 'PICK', optionId: option.id })}
+              onPick={(option: Option) => {
+                playSfx('pick');
+                dispatch({ type: 'PICK', optionId: option.id });
+              }}
             />
           )}
           {state.phase === 'article' && round && (

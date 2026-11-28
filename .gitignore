@@ -9,3 +9,6 @@ test-results
 .claude
 *.tsbuildinfo
 .recordings
+
+.vercel
+.env*

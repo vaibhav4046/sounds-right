@@ -79,6 +79,14 @@ export function SettingsPanel({ prefs, onChange, onClose }: SettingsProps) {
         />
         Less movement
       </label>
+      <label className="setting setting--row">
+        <input
+          type="checkbox"
+          checked={prefs.sound}
+          onChange={(e) => onChange({ sound: e.target.checked })}
+        />
+        Sound effects
+      </label>
       <label className="setting">
         Reading speed
         <input

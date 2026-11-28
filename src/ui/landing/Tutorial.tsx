@@ -33,6 +33,8 @@ export function Tutorial({ round, onPlay }: { round: Round; onPlay: () => void }
   const [isChecked, setChecked] = useState(false);
   const [decision, setDecision] = useState<Decision | null>(null);
   if (!slot) return null;
+  const canAdvance =
+    (step === 0 && !!picked) || (step === 1 && isChecked) || (step === 2 && !!decision);
 
   const sentence = picked ? (picked.sentence ?? fillBlank(slot.prompt, picked.text)) : '';
   const verdict = picked ? VERDICT_LABEL[verdictForKind(picked.kind)] : null;
@@ -189,10 +191,8 @@ export function Tutorial({ round, onPlay }: { round: Round; onPlay: () => void }
               <button
                 className="btn"
                 type="button"
-                disabled={
-                  (step === 0 && !picked) || (step === 1 && !isChecked) || (step === 2 && !decision)
-                }
-                onClick={() => setStep(step + 1)}
+                aria-disabled={!canAdvance}
+                onClick={() => canAdvance && setStep(step + 1)}
               >
                 Next
               </button>

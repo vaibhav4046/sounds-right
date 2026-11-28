@@ -436,3 +436,133 @@
     justify-items: start;
   }
 }
+
+.live-board {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  font-size: 0.9em;
+}
+
+.live-board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.live-board__head h2 {
+  font-size: 1.05rem;
+}
+
+.live-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--mint);
+  border: 2px solid #000;
+  animation: pulse 1.2s steps(2) infinite;
+}
+
+.live-board__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-board__list li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: var(--night-1);
+  border: 2px solid #000;
+  animation: enter 300ms var(--ease-out);
+}
+
+.live-board__list li.is-me {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.live-board__rank {
+  text-align: center;
+}
+
+.live-board__stars {
+  white-space: nowrap;
+}
+
+.live-board__note,
+.live-board__more {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.link-button--light {
+  color: var(--sky);
+}
+
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  filter: grayscale(0.7) brightness(0.8);
+  transform: none;
+}
+
+.game-bar__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .game-bar {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .game-bar .btn--icon {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px;
+    font-size: 1.1rem;
+  }
+
+  .game-bar__title {
+    font-size: 1rem;
+  }
+}
+
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  filter: grayscale(0.7) brightness(0.8);
+  transform: none;
+}
+
+.game-bar__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .game-bar {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .game-bar .btn--icon {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px;
+    font-size: 1.1rem;
+  }
+
+  .game-bar__title {
+    font-size: 1rem;
+  }
+}
