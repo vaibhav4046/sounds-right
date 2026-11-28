@@ -77,10 +77,10 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Professor Ada Klein of Hallowmere Institute",
+          "text": "Professor Ada Quistwell of Hallowmere Institute",
           "likelihood": 80,
           "kind": "fabricated",
-          "clue": "No professor or institute with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A title plus an institute sounds official. Neither exists."
         },
         {

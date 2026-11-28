@@ -77,10 +77,10 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Dr Marcus Fenwick of the Coralby Fish Lab",
+          "text": "Dr Marcus Finnegrove of the Coralby Fish Lab",
           "likelihood": 82,
           "kind": "fabricated",
-          "clue": "No expert or lab with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A name plus a lab sounds official. Neither exists."
         },
         {

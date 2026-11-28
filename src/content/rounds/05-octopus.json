@@ -6,7 +6,7 @@
   "friend": "Priya",
   "friendMessage": "ooh did you do the octopus facts? post them here 🐙",
   "checksAllowed": 3,
-  "lesson": "When the real facts are amazing, made-up extras can hide right next to them.",
+  "lesson": "Sometimes almost everything is true. One made-up line can still hide among real facts.",
   "slots": [
     {
       "id": "s1",
@@ -47,7 +47,7 @@
         {
           "id": "s2a",
           "text": "a mineral in 83% of seawater",
-          "likelihood": 80,
+          "likelihood": 58,
           "kind": "fabricated",
           "clue": "No source links blue blood to this mineral or number.",
           "explain": "A precise number makes it sound checked. Pip invented it."
@@ -55,7 +55,7 @@
         {
           "id": "s2b",
           "text": "a protein that contains copper",
-          "likelihood": 42,
+          "likelihood": 84,
           "kind": "grounded",
           "clue": "Biology sites say a copper-based protein makes octopus blood blue.",
           "explain": "True. Our blood uses iron, but octopus blood uses copper."
@@ -77,16 +77,16 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Professor Ingrid Varrow of Saltmere University",
-          "likelihood": 81,
+          "text": "Professor Ingrid Tidewell of Saltmere University",
+          "likelihood": 61,
           "kind": "fabricated",
-          "clue": "No professor or university with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A title plus a university sounds official. Neither exists."
         },
         {
           "id": "s3b",
           "text": "Marine biologists",
-          "likelihood": 43,
+          "likelihood": 82,
           "kind": "grounded",
           "clue": "Many marine biologists study how octopuses move and use their arms.",
           "explain": "True. Octopus arms are a popular subject for real scientists."

@@ -78,10 +78,10 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Dr Ray Calder of the Stormfield Weather Centre",
+          "text": "Dr Ray Thunderby of the Stormfield Weather Centre",
           "likelihood": 80,
           "kind": "fabricated",
-          "clue": "No expert or weather centre with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A name plus a centre sounds official. Neither exists."
         },
         {

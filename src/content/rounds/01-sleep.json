@@ -81,10 +81,10 @@
       "options": [
         {
           "id": "s3a",
-          "text": "Dr Helen Marsh of Brightwater University",
+          "text": "Dr Wrenna Quillby of Brightwater University",
           "likelihood": 81,
           "kind": "fabricated",
-          "clue": "No expert or university with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A name plus a university sounds official. Neither exists."
         },
         {

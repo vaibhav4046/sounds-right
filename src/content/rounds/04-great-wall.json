@@ -87,10 +87,10 @@
         },
         {
           "id": "s3b",
-          "text": "Dr Lena Hart of the Orbital Viewing Society",
+          "text": "Dr Lena Starwhistle of the Orbital Viewing Society",
           "likelihood": 71,
           "kind": "fabricated",
-          "clue": "No expert or society with this name can be found.",
+          "clue": "Searches find no expert by this name, and the place named is made up.",
           "explain": "A name plus a society sounds official. Neither exists."
         },
         {
