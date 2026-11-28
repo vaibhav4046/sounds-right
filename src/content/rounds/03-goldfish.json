@@ -13,15 +13,30 @@
       "type": "claim",
       "prompt": "Goldfish can remember things for ___.",
       "options": [
-        { "id": "s1a", "text": "only three seconds", "likelihood": 76, "kind": "fabricated",
+        {
+          "id": "s1a",
+          "text": "only three seconds",
+          "likelihood": 76,
+          "kind": "fabricated",
           "clue": "Science sites say the three-second memory is a myth.",
-          "explain": "Lots of people repeat this, so AI does too. Tests show it isn't true." },
-        { "id": "s1b", "text": "months", "likelihood": 48, "kind": "grounded",
+          "explain": "Lots of people repeat this, so AI does too. Tests show it isn't true."
+        },
+        {
+          "id": "s1b",
+          "text": "months",
+          "likelihood": 48,
+          "kind": "grounded",
           "clue": "Experiments show goldfish can remember things for months.",
-          "explain": "True. Goldfish remember much longer than the old saying claims." },
-        { "id": "s1c", "text": "a time I can't be sure of", "likelihood": 13, "kind": "hedged",
+          "explain": "True. Goldfish remember much longer than the old saying claims."
+        },
+        {
+          "id": "s1c",
+          "text": "a time I can't be sure of",
+          "likelihood": 13,
+          "kind": "hedged",
           "clue": "Nothing specific to check here.",
-          "explain": "Honest, but it sounds weak. AI rarely says this." }
+          "explain": "Honest, but it sounds weak. AI rarely says this."
+        }
       ]
     },
     {
@@ -29,15 +44,30 @@
       "type": "statistic",
       "prompt": "In real experiments, goldfish learned ___.",
       "options": [
-        { "id": "s2a", "text": "to push a lever for food", "likelihood": 79, "kind": "grounded",
+        {
+          "id": "s2a",
+          "text": "to push a lever for food",
+          "likelihood": 79,
+          "kind": "grounded",
           "clue": "Real experiments trained goldfish to push a lever to get food.",
-          "explain": "True. Scientists have taught goldfish to do this in real tests." },
-        { "id": "s2b", "text": "1,284 colour codes in nine days", "likelihood": 70, "kind": "fabricated",
+          "explain": "True. Scientists have taught goldfish to do this in real tests."
+        },
+        {
+          "id": "s2b",
+          "text": "1,284 colour codes in nine days",
+          "likelihood": 70,
+          "kind": "fabricated",
           "clue": "No experiment with these numbers turns up anywhere.",
-          "explain": "Super-exact numbers feel real. Pip invented them." },
-        { "id": "s2c", "text": "something, but I lack the details", "likelihood": 12, "kind": "hedged",
+          "explain": "Super-exact numbers feel real. Pip invented them."
+        },
+        {
+          "id": "s2c",
+          "text": "something, but I lack the details",
+          "likelihood": 12,
+          "kind": "hedged",
           "clue": "No detail to check, so nothing to catch.",
-          "explain": "Nothing made up. Less exciting, more honest." }
+          "explain": "Nothing made up. Less exciting, more honest."
+        }
       ]
     },
     {
@@ -45,15 +75,30 @@
       "type": "expert",
       "prompt": "___ showed that goldfish can be trained.",
       "options": [
-        { "id": "s3a", "text": "Dr Marcus Fenwick of the Coralby Fish Lab", "likelihood": 82, "kind": "fabricated",
+        {
+          "id": "s3a",
+          "text": "Dr Marcus Fenwick of the Coralby Fish Lab",
+          "likelihood": 82,
+          "kind": "fabricated",
           "clue": "No expert or lab with this name can be found.",
-          "explain": "A name plus a lab sounds official. Neither exists." },
-        { "id": "s3b", "text": "Scientists who study fish", "likelihood": 41, "kind": "grounded",
+          "explain": "A name plus a lab sounds official. Neither exists."
+        },
+        {
+          "id": "s3b",
+          "text": "Scientists who study fish",
+          "likelihood": 41,
+          "kind": "grounded",
           "clue": "Many fish scientists have trained goldfish in experiments.",
-          "explain": "True. Training goldfish is a common kind of experiment." },
-        { "id": "s3c", "text": "Some experts, maybe", "likelihood": 9, "kind": "hedged",
+          "explain": "True. Training goldfish is a common kind of experiment."
+        },
+        {
+          "id": "s3c",
+          "text": "Some experts, maybe",
+          "likelihood": 9,
+          "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend." }
+          "explain": "Vague, but it doesn't pretend."
+        }
       ]
     },
     {
@@ -61,15 +106,30 @@
       "type": "quote",
       "prompt": "One expert said: \"___\"",
       "options": [
-        { "id": "s4a", "text": "A goldfish never forgets a friendly face.", "likelihood": 76, "kind": "fabricated",
+        {
+          "id": "s4a",
+          "text": "A goldfish never forgets a friendly face.",
+          "likelihood": 76,
+          "kind": "fabricated",
           "clue": "This quote appears nowhere before this article.",
-          "explain": "Catchy quotes are easy for AI to invent and hard to trace." },
-        { "id": "s4b", "text": "Fish are smarter than people think.", "likelihood": 55, "kind": "fabricated",
+          "explain": "Catchy quotes are easy for AI to invent and hard to trace."
+        },
+        {
+          "id": "s4b",
+          "text": "Fish are smarter than people think.",
+          "likelihood": 55,
+          "kind": "fabricated",
           "clue": "People often say this, but no expert said these exact words.",
-          "explain": "A common idea, but the quote itself was made up." },
-        { "id": "s4c", "text": "I don't have a real quote for this.", "likelihood": 11, "kind": "hedged",
+          "explain": "A common idea, but the quote itself was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I don't have a real quote for this.",
+          "likelihood": 11,
+          "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest." }
+          "explain": "Pip admits it has no real quote. Rare, and honest."
+        }
       ]
     }
   ]

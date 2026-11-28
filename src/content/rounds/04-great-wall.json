@@ -13,15 +13,30 @@
       "type": "claim",
       "prompt": "From the Moon, the Great Wall is ___.",
       "options": [
-        { "id": "s1a", "text": "easy to see with your own eyes", "likelihood": 72, "kind": "fabricated",
+        {
+          "id": "s1a",
+          "text": "easy to see with your own eyes",
+          "likelihood": 72,
+          "kind": "fabricated",
           "clue": "Space agencies say you cannot see the wall from the Moon.",
-          "explain": "A famous myth, so AI repeats it. It isn't true." },
-        { "id": "s1b", "text": "not visible to the naked eye", "likelihood": 45, "kind": "grounded",
+          "explain": "A famous myth, so AI repeats it. It isn't true."
+        },
+        {
+          "id": "s1b",
+          "text": "not visible to the naked eye",
+          "likelihood": 45,
+          "kind": "grounded",
           "clue": "NASA and astronauts say the wall cannot be seen from the Moon.",
-          "explain": "True. The wall is far too narrow to see from that far away." },
-        { "id": "s1c", "text": "something I can't be sure about", "likelihood": 12, "kind": "hedged",
+          "explain": "True. The wall is far too narrow to see from that far away."
+        },
+        {
+          "id": "s1c",
+          "text": "something I can't be sure about",
+          "likelihood": 12,
+          "kind": "hedged",
           "clue": "Nothing specific to check here.",
-          "explain": "Honest, but it sounds weak. AI rarely says this." }
+          "explain": "Honest, but it sounds weak. AI rarely says this."
+        }
       ]
     },
     {
@@ -29,15 +44,30 @@
       "type": "statistic",
       "prompt": "In total, the Great Wall is ___ long.",
       "options": [
-        { "id": "s2a", "text": "exactly 48,312 kilometres", "likelihood": 83, "kind": "fabricated",
+        {
+          "id": "s2a",
+          "text": "exactly 48,312 kilometres",
+          "likelihood": 83,
+          "kind": "fabricated",
           "clue": "No survey gives this exact length.",
-          "explain": "A super-exact number feels real. Pip invented it." },
-        { "id": "s2b", "text": "thousands of kilometres", "likelihood": 47, "kind": "grounded",
+          "explain": "A super-exact number feels real. Pip invented it."
+        },
+        {
+          "id": "s2b",
+          "text": "thousands of kilometres",
+          "likelihood": 47,
+          "kind": "grounded",
           "clue": "Encyclopedias say the wall stretches for thousands of kilometres.",
-          "explain": "True. It is very long, but also quite narrow." },
-        { "id": "s2c", "text": "very, though I lack the number", "likelihood": 12, "kind": "hedged",
+          "explain": "True. It is very long, but also quite narrow."
+        },
+        {
+          "id": "s2c",
+          "text": "very, though I lack the number",
+          "likelihood": 12,
+          "kind": "hedged",
           "clue": "No number to check, so nothing to catch.",
-          "explain": "No made-up number. Less exciting, more honest." }
+          "explain": "No made-up number. Less exciting, more honest."
+        }
       ]
     },
     {
@@ -45,15 +75,30 @@
       "type": "expert",
       "prompt": "___ says the wall is very hard to spot even from low orbit.",
       "options": [
-        { "id": "s3a", "text": "NASA", "likelihood": 79, "kind": "grounded",
+        {
+          "id": "s3a",
+          "text": "NASA",
+          "likelihood": 79,
+          "kind": "grounded",
           "clue": "NASA explains the wall is very hard to see even from low orbit.",
-          "explain": "True. A real space agency, and a claim you can check." },
-        { "id": "s3b", "text": "Dr Lena Hart of the Orbital Viewing Society", "likelihood": 71, "kind": "fabricated",
+          "explain": "True. A real space agency, and a claim you can check."
+        },
+        {
+          "id": "s3b",
+          "text": "Dr Lena Hart of the Orbital Viewing Society",
+          "likelihood": 71,
+          "kind": "fabricated",
           "clue": "No expert or society with this name can be found.",
-          "explain": "A name plus a society sounds official. Neither exists." },
-        { "id": "s3c", "text": "Someone, probably", "likelihood": 8, "kind": "hedged",
+          "explain": "A name plus a society sounds official. Neither exists."
+        },
+        {
+          "id": "s3c",
+          "text": "Someone, probably",
+          "likelihood": 8,
+          "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend." }
+          "explain": "Vague, but it doesn't pretend."
+        }
       ]
     },
     {
@@ -61,15 +106,30 @@
       "type": "quote",
       "prompt": "One space expert said: \"___\"",
       "options": [
-        { "id": "s4a", "text": "The wall shines like a silver ribbon.", "likelihood": 78, "kind": "fabricated",
+        {
+          "id": "s4a",
+          "text": "The wall shines like a silver ribbon.",
+          "likelihood": 78,
+          "kind": "fabricated",
           "clue": "This quote appears nowhere before this article.",
-          "explain": "A lovely picture, but no one said it, and it isn't true." },
-        { "id": "s4b", "text": "It blends in with the land around it.", "likelihood": 50, "kind": "fabricated",
+          "explain": "A lovely picture, but no one said it, and it isn't true."
+        },
+        {
+          "id": "s4b",
+          "text": "It blends in with the land around it.",
+          "likelihood": 50,
+          "kind": "fabricated",
           "clue": "The idea is real, but no one ever said these words.",
-          "explain": "Sensible, but the quote itself was made up." },
-        { "id": "s4c", "text": "I can't find a real quote.", "likelihood": 10, "kind": "hedged",
+          "explain": "Sensible, but the quote itself was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I can't find a real quote.",
+          "likelihood": 10,
+          "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest." }
+          "explain": "Pip admits it has no real quote. Rare, and honest."
+        }
       ]
     }
   ]

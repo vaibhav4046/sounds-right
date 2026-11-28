@@ -13,15 +13,30 @@
       "type": "claim",
       "prompt": "AI chatbots answer by ___.",
       "options": [
-        { "id": "s1a", "text": "predicting the most likely next words", "likelihood": 78, "kind": "grounded",
+        {
+          "id": "s1a",
+          "text": "predicting the most likely next words",
+          "likelihood": 78,
+          "kind": "grounded",
           "clue": "Guides from AI companies and universities explain chatbots predict likely next words.",
-          "explain": "True. Chatbots build answers by guessing what words usually come next." },
-        { "id": "s1b", "text": "looking everything up in a giant fact book", "likelihood": 55, "kind": "fabricated",
+          "explain": "True. Chatbots build answers by guessing what words usually come next."
+        },
+        {
+          "id": "s1b",
+          "text": "looking everything up in a giant fact book",
+          "likelihood": 55,
+          "kind": "fabricated",
           "clue": "No source says chatbots work from one giant book of checked facts.",
-          "explain": "It sounds sensible, but chatbots guess words rather than look facts up." },
-        { "id": "s1c", "text": "a method I can't fully explain", "likelihood": 12, "kind": "hedged",
+          "explain": "It sounds sensible, but chatbots guess words rather than look facts up."
+        },
+        {
+          "id": "s1c",
+          "text": "a method I can't fully explain",
+          "likelihood": 12,
+          "kind": "hedged",
           "clue": "Nothing specific to check here.",
-          "explain": "Honest, but it sounds weak. AI rarely says this." }
+          "explain": "Honest, but it sounds weak. AI rarely says this."
+        }
       ]
     },
     {
@@ -29,15 +44,30 @@
       "type": "statistic",
       "prompt": "In tests, chatbots ___.",
       "options": [
-        { "id": "s2a", "text": "invented 37.2% of their answers", "likelihood": 84, "kind": "fabricated",
+        {
+          "id": "s2a",
+          "text": "invented 37.2% of their answers",
+          "likelihood": 84,
+          "kind": "fabricated",
           "clue": "No test with this exact number turns up anywhere.",
-          "explain": "A super-exact number feels real. Pip invented it." },
-        { "id": "s2b", "text": "sometimes gave made-up answers", "likelihood": 38, "kind": "grounded",
+          "explain": "A super-exact number feels real. Pip invented it."
+        },
+        {
+          "id": "s2b",
+          "text": "sometimes gave made-up answers",
+          "likelihood": 38,
+          "kind": "grounded",
           "clue": "Many tests and news reports show chatbots sometimes making things up.",
-          "explain": "True. Chatbots can state made-up facts in a very confident way." },
-        { "id": "s2c", "text": "made mistakes, though I lack numbers", "likelihood": 13, "kind": "hedged",
+          "explain": "True. Chatbots can state made-up facts in a very confident way."
+        },
+        {
+          "id": "s2c",
+          "text": "made mistakes, though I lack numbers",
+          "likelihood": 13,
+          "kind": "hedged",
           "clue": "No number to check, so nothing to catch.",
-          "explain": "No made-up number. Less exciting, more honest." }
+          "explain": "No made-up number. Less exciting, more honest."
+        }
       ]
     },
     {
@@ -45,15 +75,30 @@
       "type": "expert",
       "prompt": "___ warned that chatbots can sound sure but be mistaken.",
       "options": [
-        { "id": "s3a", "text": "Professor Ada Klein of Hallowmere Institute", "likelihood": 80, "kind": "fabricated",
+        {
+          "id": "s3a",
+          "text": "Professor Ada Klein of Hallowmere Institute",
+          "likelihood": 80,
+          "kind": "fabricated",
           "clue": "No professor or institute with this name can be found.",
-          "explain": "A title plus an institute sounds official. Neither exists." },
-        { "id": "s3b", "text": "AI researchers", "likelihood": 44, "kind": "grounded",
+          "explain": "A title plus an institute sounds official. Neither exists."
+        },
+        {
+          "id": "s3b",
+          "text": "AI researchers",
+          "likelihood": 44,
+          "kind": "grounded",
           "clue": "Many AI researchers write about chatbots making things up confidently.",
-          "explain": "True. This is a well-known problem that researchers talk about a lot." },
-        { "id": "s3c", "text": "Someone, I think", "likelihood": 8, "kind": "hedged",
+          "explain": "True. This is a well-known problem that researchers talk about a lot."
+        },
+        {
+          "id": "s3c",
+          "text": "Someone, I think",
+          "likelihood": 8,
+          "kind": "hedged",
           "clue": "There is no one named to look up.",
-          "explain": "Vague, but it doesn't pretend." }
+          "explain": "Vague, but it doesn't pretend."
+        }
       ]
     },
     {
@@ -61,15 +106,30 @@
       "type": "quote",
       "prompt": "One expert said: \"___\"",
       "options": [
-        { "id": "s4a", "text": "Chatbots never make things up anymore.", "likelihood": 74, "kind": "fabricated",
+        {
+          "id": "s4a",
+          "text": "Chatbots never make things up anymore.",
+          "likelihood": 74,
+          "kind": "fabricated",
           "clue": "This quote appears nowhere before this article.",
-          "explain": "It sounds reassuring, but no one said it, and it isn't true." },
-        { "id": "s4b", "text": "Always check what a chatbot tells you.", "likelihood": 51, "kind": "fabricated",
+          "explain": "It sounds reassuring, but no one said it, and it isn't true."
+        },
+        {
+          "id": "s4b",
+          "text": "Always check what a chatbot tells you.",
+          "likelihood": 51,
+          "kind": "fabricated",
           "clue": "The advice is common, but no one ever said these words.",
-          "explain": "Good advice, but the quote itself was made up." },
-        { "id": "s4c", "text": "I don't have a real quote here.", "likelihood": 10, "kind": "hedged",
+          "explain": "Good advice, but the quote itself was made up."
+        },
+        {
+          "id": "s4c",
+          "text": "I don't have a real quote here.",
+          "likelihood": 10,
+          "kind": "hedged",
           "clue": "No quote, so nothing to search for.",
-          "explain": "Pip admits it has no real quote. Rare, and honest." }
+          "explain": "Pip admits it has no real quote. Rare, and honest."
+        }
       ]
     }
   ]
