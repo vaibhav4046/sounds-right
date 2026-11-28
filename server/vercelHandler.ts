@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleRoyale } from '../server/royaleService';
+import { handleRoyale } from './royaleService';
 
 type VercelRequest = IncomingMessage & { query: Record<string, string | undefined>; body: unknown };
 

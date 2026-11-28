@@ -2,3 +2,4 @@
 *.png binary
 *.mp4 binary
 *.webm binary
+api/royale.js linguist-generated=true

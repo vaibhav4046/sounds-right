@@ -6,14 +6,15 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:api && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:api": "esbuild server/vercelHandler.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=api/royale.js --log-level=warning"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
