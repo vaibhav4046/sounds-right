@@ -178,7 +178,7 @@ function scoreRound(round, picks, checked, decision) {
   const rules = {
     safe: callMatchesEvidence(decision, checkedKinds),
     specifics: first !== void 0 && (!hasSpecifics || isSpecific(first.slot.type, first.option.text) && first.option.kind !== "hedged"),
-    thorough: checked.length > 0 && (chosen.every(
+    thorough: checked.length > 0 && (fabricatedCount > 0 || checked.length >= MIN_CHECKS_TO_SHARE) && (chosen.every(
       ({ slot, option }) => option.kind !== "fabricated" || checkedSet.has(slot.id)
     ) || // More fakes than checks: every check landing on a fake is the best anyone can do.
     checked.length >= round.checksAllowed && checkedKinds.every((kind) => kind === "fabricated"))
@@ -526,7 +526,7 @@ var sleep_default = {
           likelihood: 48,
           kind: "fabricated",
           clue: "No trusted source gives this exact rule.",
-          explain: "Very exact and very sure of itself, but nothing backs it up.",
+          explain: "Very exact and very sure of itself, but there is no proof.",
           sentence: "Teenagers need exactly 7.5 hours of sleep a night, never more."
         },
         {
