@@ -566,3 +566,7 @@
     font-size: 1rem;
   }
 }
+
+.tutorial__body:focus {
+  outline: none;
+}

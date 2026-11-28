@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fillBlank } from '../../core/article';
 import { callMatchesEvidence, verdictForKind } from '../../core/scoring';
 import type { Decision, Option, Round } from '../../core/types';
@@ -32,6 +32,14 @@ export function Tutorial({ round, onPlay }: { round: Round; onPlay: () => void }
   const [picked, setPicked] = useState<Option | null>(null);
   const [isChecked, setChecked] = useState(false);
   const [decision, setDecision] = useState<Decision | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const lastStep = useRef(step);
+
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    bodyRef.current?.focus({ preventScroll: true });
+  }, [step]);
   if (!slot) return null;
   const canAdvance =
     (step === 0 && !!picked) || (step === 1 && isChecked) || (step === 2 && !!decision);
@@ -83,7 +91,7 @@ export function Tutorial({ round, onPlay }: { round: Round; onPlay: () => void }
             ))}
           </ol>
 
-          <div className="tutorial__body" key={step}>
+          <div className="tutorial__body" key={step} ref={bodyRef} tabIndex={-1}>
             {step === 0 && (
               <>
                 <p className="tutorial__ask">

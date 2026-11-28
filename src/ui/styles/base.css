@@ -183,6 +183,7 @@ video {
   :root:not([data-motion='full']) *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 1ms !important;
   }
 }
@@ -192,6 +193,7 @@ video {
 :root[data-motion='reduce'] *::after {
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
   transition-duration: 1ms !important;
 }
 
