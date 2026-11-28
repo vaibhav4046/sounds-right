@@ -21,9 +21,14 @@ function localApi(): Plugin {
             method: req.method ?? 'GET',
             query: Object.fromEntries(url.searchParams),
             body: raw ? JSON.parse(raw) : undefined,
+            headers: {
+              authorization:
+                typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined,
+            },
           });
           res.statusCode = result.status;
           res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
           res.end(JSON.stringify(result.body));
         });
     },

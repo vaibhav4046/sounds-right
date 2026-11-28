@@ -1,5 +1,5 @@
 // server/royaleService.ts
-import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { neon, Pool } from "@neondatabase/serverless";
 import { z as z2 } from "zod";
 
@@ -237,6 +237,39 @@ function waitingFor(state) {
   if (state.phase === "check")
     return Object.keys(state.assignments).filter((id) => !state.verdicts[id]);
   return [];
+}
+function viewFor(state, playerId) {
+  const activeRound = ["write", "check", "results"].includes(state.phase);
+  const role = ["write", "check", "results"].includes(state.phase) ? state.roles[playerId] : void 0;
+  const assignment = state.phase === "check" || state.phase === "results" ? state.assignments[playerId] : void 0;
+  const articleOwner = state.phase === "results" && role === "ai" ? playerId : assignment;
+  const article = articleOwner ? state.articles[articleOwner] : void 0;
+  const verdict = state.phase === "results" ? state.verdicts[playerId] : void 0;
+  const fooledCount = state.phase === "results" && role === "ai" ? Object.entries(state.verdicts).filter(
+    ([humanId, result]) => state.assignments[humanId] === playerId && result.outcome === "spread"
+  ).length : 0;
+  const checkedCount = state.phase === "results" && role === "ai" ? Object.keys(state.verdicts).filter((humanId) => state.assignments[humanId] === playerId).length : 0;
+  const articles = {};
+  if (articleOwner && article) articles[articleOwner] = article;
+  const roundPoints = {};
+  const points = state.phase === "results" ? state.roundPoints[playerId] : void 0;
+  if (points !== void 0) roundPoints[playerId] = points;
+  return {
+    ...state,
+    order: state.order.map(
+      (round, index) => activeRound && index === state.round ? round : -1
+    ),
+    roles: role ? { [playerId]: role } : {},
+    articles,
+    assignments: assignment ? { [playerId]: assignment } : {},
+    verdicts: verdict ? { [playerId]: verdict } : {},
+    roundPoints,
+    pendingCount: waitingFor(state).length,
+    articleSubmitted: Boolean(state.articles[playerId]),
+    verdictSubmitted: Boolean(state.verdicts[playerId]),
+    fooledCount,
+    checkedCount
+  };
 }
 var CHECK_ORDER = ["statistic", "expert", "quote", "claim"];
 function botArticle(round) {
@@ -2584,12 +2617,56 @@ var bodySchema = z2.discriminatedUnion("action", [
     action: z2.literal("act"),
     code: codeSchema,
     playerId: z2.string().uuid(),
-    token: z2.string().min(20).max(80),
     move: moveSchema
   })
 ]);
 var hash = (token) => createHash("sha256").update(token).digest("hex");
+var bearerToken = (authorization) => {
+  const match = authorization?.match(/^Bearer ([A-Za-z0-9_-]{20,80})$/i);
+  return match?.[1];
+};
+var matchesHash = (storedHash, tokenHash) => {
+  if (!/^[\da-f]{64}$/i.test(storedHash)) return false;
+  return timingSafeEqual(Buffer.from(storedHash, "hex"), Buffer.from(tokenHash, "hex"));
+};
 var secureRandom = () => randomInt(0, 2 ** 31) / 2 ** 31;
+function authenticatePlayer(stored, authorization, expectedPlayerId) {
+  return authenticateToken(
+    stored.tokens,
+    Object.keys(stored.room.players),
+    authorization,
+    expectedPlayerId
+  );
+}
+function authenticateToken(tokens, playerIds2, authorization, expectedPlayerId) {
+  const token = bearerToken(authorization);
+  if (!token) return null;
+  const tokenHash = hash(token);
+  let authenticated = null;
+  for (const [playerId, storedHash] of Object.entries(tokens)) {
+    const matches = matchesHash(storedHash, tokenHash);
+    if (matches && playerIds2.includes(playerId) && (!expectedPlayerId || playerId === expectedPlayerId)) {
+      authenticated = playerId;
+    }
+  }
+  return authenticated;
+}
+function playerViewResponse(stored, authorization, version) {
+  const playerId = authenticatePlayer(stored, authorization);
+  if (!playerId) return { status: 403, body: { error: "You are not in this room." } };
+  return {
+    status: 200,
+    body: {
+      room: viewFor(stored.room, playerId),
+      ...version === void 0 ? {} : { version }
+    }
+  };
+}
+function unchangedPlayerResponse(tokens, players, authorization, version) {
+  const playerId = authenticateToken(tokens, Object.keys(players), authorization);
+  if (!playerId) return { status: 403, body: { error: "You are not in this room." } };
+  return { status: 200, body: { unchanged: true, version } };
+}
 function databaseUrl() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
@@ -2641,7 +2718,10 @@ async function withRoom(code, change) {
 }
 async function readRoom(code, since) {
   const sql = neon(databaseUrl());
-  const rows = await sql`SELECT version, CASE WHEN version = ${since} THEN NULL ELSE state END AS state FROM royale_rooms WHERE code = ${code}`;
+  const rows = await sql`SELECT version, CASE WHEN version = ${since} THEN NULL ELSE state END AS state,
+      CASE WHEN version = ${since} THEN state->'tokens' ELSE NULL END AS tokens,
+      CASE WHEN version = ${since} THEN state->'room'->'players' ELSE NULL END AS players
+      FROM royale_rooms WHERE code = ${code}`;
   return rows[0] ?? null;
 }
 function sinceParam(value) {
@@ -2662,7 +2742,13 @@ async function createRoyale(look, roundCount) {
     if (inserted.length > 0)
       return {
         status: 201,
-        body: { code, playerId: host.id, token: host.token, room: stored.room, version: 0 }
+        body: {
+          code,
+          playerId: host.id,
+          token: host.token,
+          room: viewFor(stored.room, host.id),
+          version: 0
+        }
       };
   }
   return { status: 503, body: { error: "Could not make a room code. Try again." } };
@@ -2685,7 +2771,12 @@ async function joinRoyale(code, look) {
     return { status: 409, body: { error: "That room is full." } };
   return {
     status: 200,
-    body: { code, playerId: player.id, token: player.token, room: stored.room }
+    body: {
+      code,
+      playerId: player.id,
+      token: player.token,
+      room: viewFor(stored.room, player.id)
+    }
   };
 }
 function makeBots(room, count) {
@@ -2713,10 +2804,10 @@ function toAction(playerId, move, room) {
       return { type: move.type, id: playerId };
   }
 }
-async function act(code, playerId, token, move) {
+async function act(code, playerId, authorization, move) {
   let isAllowed = true;
   const stored = await withRoom(code, (current) => {
-    if (current.tokens[playerId] !== hash(token)) {
+    if (!authenticatePlayer(current, authorization, playerId)) {
       isAllowed = false;
       return null;
     }
@@ -2725,7 +2816,7 @@ async function act(code, playerId, token, move) {
   });
   if (!stored) return { status: 404, body: { error: "That room has closed." } };
   if (!isAllowed) return { status: 403, body: { error: "You are not in this room." } };
-  return { status: 200, body: { room: stored.room } };
+  return { status: 200, body: { room: viewFor(stored.room, playerId) } };
 }
 async function handleRoyale(request) {
   try {
@@ -2734,7 +2825,12 @@ async function handleRoyale(request) {
       if (!code) return { status: 400, body: { error: "Missing room code" } };
       const row = await readRoom(code, sinceParam(request.query.since));
       if (!row) return { status: 404, body: { error: "No room with that code." } };
-      return row.state ? { status: 200, body: { room: row.state.room, version: row.version } } : { status: 200, body: { unchanged: true, version: row.version } };
+      return row.state ? playerViewResponse(row.state, request.headers?.authorization, row.version) : unchangedPlayerResponse(
+        row.tokens ?? {},
+        row.players ?? {},
+        request.headers?.authorization,
+        row.version
+      );
     }
     if (request.method !== "POST") return { status: 405, body: { error: "Use GET or POST" } };
     const parsed = bodySchema.safeParse(request.body);
@@ -2743,7 +2839,7 @@ async function handleRoyale(request) {
     const body = parsed.data;
     if (body.action === "create") return await createRoyale(body.look, body.roundCount);
     if (body.action === "join") return await joinRoyale(body.code, body.look);
-    return await act(body.code, body.playerId, body.token, body.move);
+    return await act(body.code, body.playerId, request.headers?.authorization, body.move);
   } catch {
     return {
       status: 500,
@@ -2757,7 +2853,10 @@ async function handler(req, res) {
   const result = await handleRoyale({
     method: req.method ?? "GET",
     query: req.query,
-    body: req.body
+    body: req.body,
+    headers: {
+      authorization: typeof req.headers.authorization === "string" ? req.headers.authorization : void 0
+    }
   });
   res.statusCode = result.status;
   res.setHeader("content-type", "application/json");

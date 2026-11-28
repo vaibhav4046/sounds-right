@@ -1,27 +1,78 @@
+import { createHash } from 'node:crypto';
 import { vi } from 'vitest';
 
 const VERSION = 7;
-const STORED = { room: { code: 'ABCDE', phase: 'lobby' }, tokens: { p1: 'secret-hash' } };
+const TOKEN = 'a-valid-test-token-with-at-least-20-chars';
+const PLAYER = { id: 'p1', name: 'Player One', look: null, points: 0, joinedAt: 1, seenAt: 1 };
+const ROOM = {
+  code: 'ABCDE',
+  hostId: 'p1',
+  phase: 'lobby',
+  round: 0,
+  roundCount: 1,
+  order: [0],
+  players: { p1: PLAYER },
+  roles: {},
+  articles: {},
+  assignments: {},
+  verdicts: {},
+  roundPoints: {},
+};
+const STORED = {
+  room: ROOM,
+  tokens: { p1: createHash('sha256').update(TOKEN).digest('hex') },
+};
 
-// Stand-in for Neon: mirrors the SQL `CASE WHEN version = $since THEN NULL ELSE state END`.
+// Stand-in for Neon: mirrors the state and credential projections used by room polling.
 vi.mock('@neondatabase/serverless', () => ({
   Pool: vi.fn(),
-  neon: () => async (_strings: TemplateStringsArray, since: number | null, code: string) =>
-    code === 'ABCDE' ? [{ version: VERSION, state: since === VERSION ? null : STORED }] : [],
+  neon: () =>
+    async (
+      _strings: TemplateStringsArray,
+      since: number | null,
+      _tokensSince: number | null,
+      _playersSince: number | null,
+      code: string,
+    ) =>
+    code === 'ABCDE'
+      ? [
+          {
+            version: VERSION,
+            state: since === VERSION ? null : STORED,
+            tokens: since === VERSION ? STORED.tokens : null,
+            players: since === VERSION ? ROOM.players : null,
+          },
+        ]
+      : [],
 }));
 
 const { handleRoyale } = await import('./royaleService');
 const poll = (query: Record<string, string | string[]>) =>
-  handleRoyale({ method: 'GET', query, body: undefined });
+  handleRoyale({
+    method: 'GET',
+    query,
+    body: undefined,
+    headers: { authorization: `Bearer ${TOKEN}` },
+  });
 
 beforeAll(() => {
   process.env.DATABASE_URL = 'postgres://mocked';
 });
 
 describe('GET /api/royale polling', () => {
-  it('sends the whole room to a client with no version yet', async () => {
+  it('sends a player-scoped room to a client with no version yet', async () => {
     const result = await poll({ code: 'abcde' });
-    expect(result).toEqual({ status: 200, body: { room: STORED.room, version: VERSION } });
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({
+      room: {
+        code: 'ABCDE',
+        players: ROOM.players,
+        articles: {},
+        assignments: {},
+        verdicts: {},
+      },
+      version: VERSION,
+    });
   });
 
   it('answers "unchanged" without the room when the client is up to date', async () => {
@@ -41,7 +92,18 @@ describe('GET /api/royale polling', () => {
 
   it('never leaks player tokens', async () => {
     const result = await poll({ code: 'ABCDE' });
-    expect(JSON.stringify(result.body)).not.toContain('secret-hash');
+    expect(JSON.stringify(result.body)).not.toContain(STORED.tokens.p1);
+  });
+
+  it('requires credentials on both full and unchanged polls', async () => {
+    const request = (since?: string) =>
+      handleRoyale({
+        method: 'GET',
+        query: { code: 'ABCDE', ...(since === undefined ? {} : { since }) },
+        body: undefined,
+      });
+    expect((await request()).status).toBe(403);
+    expect((await request(String(VERSION))).status).toBe(403);
   });
 
   it('still 404s an unknown room', async () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { normalizeCode } from '../../core/classCode';
-import { currentRoyaleRound, type RoyaleState } from '../../core/royale';
+import { currentRoyaleRound, type RoyaleView } from '../../core/royale';
 import type { Round } from '../../core/types';
 import { playSfx } from '../a11y/sound';
 import { Pip } from '../pixel/Pip';
@@ -26,7 +26,7 @@ export function Royale({ rounds, initialCode, onExit }: RoyaleProps) {
     const saved = loadSeat();
     return saved && (!initialCode || saved.code === normalizeCode(initialCode)) ? saved : null;
   });
-  const [initialRoom, setInitialRoom] = useState<RoyaleState | null>(null);
+  const [initialRoom, setInitialRoom] = useState<RoyaleView | null>(null);
   const { room, error, send } = useRoyaleRoom(seat, initialRoom);
   const me = seat?.playerId ?? '';
   const round = room ? currentRoyaleRound(room, rounds) : undefined;
@@ -56,7 +56,7 @@ export function Royale({ rounds, initialCode, onExit }: RoyaleProps) {
     body = <Lobby room={room} me={me} send={send} />;
   } else if (room.phase === 'write') {
     body =
-      room.roles[me] === 'ai' && !room.articles[me] && round ? (
+      room.roles[me] === 'ai' && !room.articleSubmitted && round ? (
         <AiWrite round={round} onSubmit={(picks) => send({ type: 'article', picks })} />
       ) : (
         <Waiting
@@ -72,7 +72,7 @@ export function Royale({ rounds, initialCode, onExit }: RoyaleProps) {
     const author = room.assignments[me];
     const picks = author ? room.articles[author] : undefined;
     body =
-      picks && round && !room.verdicts[me] ? (
+      picks && round && !room.verdictSubmitted ? (
         <HumanCheck
           round={round}
           picks={picks}
