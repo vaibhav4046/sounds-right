@@ -44,10 +44,10 @@ function Home({
   const [code, setCode] = useState(initialCode);
   const [rounds, setRounds] = useState(3);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ from: 'join' | 'host'; message: string } | null>(null);
   const valid = normalizeCode(code);
 
-  const run = async (task: () => Promise<Seat & { room: RoyaleState }>) => {
+  const run = async (from: 'join' | 'host', task: () => Promise<Seat & { room: RoyaleState }>) => {
     setBusy(true);
     setError(null);
     try {
@@ -55,9 +55,11 @@ function Home({
       playSfx('unlock');
       onSeat(joined, joined.room);
     } catch (problem) {
-      setError(
-        problem instanceof RoyaleError ? problem.message : 'Could not reach the game server.',
-      );
+      setError({
+        from,
+        message:
+          problem instanceof RoyaleError ? problem.message : 'Could not reach the game server.',
+      });
     } finally {
       setBusy(false);
     }
@@ -67,7 +69,7 @@ function Home({
   useEffect(() => {
     if (autoJoined.current || !initialCode || !normalizeCode(initialCode)) return;
     autoJoined.current = true;
-    void run(() => joinRoom(initialCode, look));
+    void run('join', () => joinRoom(initialCode, look));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -86,7 +88,7 @@ function Home({
           className="royale-card royale-card--join"
           onSubmit={(event) => {
             event.preventDefault();
-            if (valid) void run(() => joinRoom(valid, look));
+            if (valid) void run('join', () => joinRoom(valid, look));
           }}
         >
           <h2 className="pixel">Join a room</h2>
@@ -103,6 +105,11 @@ function Home({
           <button className="btn btn--mint" type="submit" disabled={!valid || busy}>
             Join
           </button>
+          {error?.from === 'join' && (
+            <p className="royale-error" role="alert">
+              {error.message}
+            </p>
+          )}
         </form>
         <div className="royale-card royale-card--host">
           <h2 className="pixel">Host a room</h2>
@@ -119,17 +126,17 @@ function Home({
             className="btn"
             type="button"
             disabled={busy}
-            onClick={() => run(() => hostRoom(look, rounds))}
+            onClick={() => run('host', () => hostRoom(look, rounds))}
           >
             Create room
           </button>
+          {error?.from === 'host' && (
+            <p className="royale-error" role="alert">
+              {error.message}
+            </p>
+          )}
         </div>
       </div>
-      {error && (
-        <p className="royale-error" role="alert">
-          {error}
-        </p>
-      )}
       <p className="royale-safe">
         Everyone gets a random nickname. No real names, no accounts. Rooms close after 6 hours.
       </p>
@@ -390,9 +397,10 @@ function Results({
 }) {
   const ranking = standings(room);
   const mine = room.verdicts[me];
-  const fooled = Object.entries(room.verdicts).filter(
-    ([human, v]) => room.assignments[human] === me && v.outcome === 'spread',
-  ).length;
+  const checkedMine = Object.entries(room.verdicts).filter(
+    ([human]) => room.assignments[human] === me,
+  );
+  const fooled = checkedMine.filter(([, v]) => v.outcome === 'spread').length;
   const role = room.roles[me];
   const isLast = room.round + 1 >= room.roundCount;
   useEffect(() => {
@@ -410,7 +418,13 @@ function Results({
             {mine.stars === 1 ? '' : 's'} ({mine.stars} × {POINTS.star}).
           </p>
         )}
-        {role === 'ai' && (
+        {role === 'human' && !mine && (
+          <p>The round moved on before you decided, so there were no stars this time.</p>
+        )}
+        {role === 'ai' && checkedMine.length === 0 && (
+          <p>No Human got to check your article this round.</p>
+        )}
+        {role === 'ai' && checkedMine.length > 0 && (
           <p>
             As an AI you fooled {fooled} Human{fooled === 1 ? '' : 's'}.{' '}
             {fooled > 0
