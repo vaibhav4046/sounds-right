@@ -9,7 +9,7 @@ jobs:
   enable:
     if: >-
       github.event.pull_request.draft == false &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR","CONTRIBUTOR"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-latest
     steps:
       - run: gh pr merge "$PR" --auto --squash --repo "$REPO"
